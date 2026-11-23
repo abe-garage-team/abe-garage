@@ -506,4 +506,127 @@ test('BE-040/BE-041/BE-042 MySQL and HTTP acceptance', async (t) => {
     assert.equal(Number(audit.n), 0);
     assert.equal((await issueInvoiceService(rollbackOrder, staff.admin.id)).created, true);
   });
+  async function lookup(hash) {
+    const response = await fetch(base + '/api/public/orders/' + hash);
+    return { status: response.status, body: await response.json(), headers: response.headers };
+  }
+  const publicOrder = await order();
+  const [[publicRow]] = await db.execute('SELECT order_hash FROM orders WHERE order_id=?', [
+    publicOrder,
+  ]);
+  const publicHash = publicRow.order_hash;
+  await db.execute('UPDATE orders SET notes_for_customer=?,internal_notes=? WHERE order_id=?', [
+    'Please call before collection.',
+    'PRIVATE_INTERNAL_NOTE',
+    publicOrder,
+  ]);
+  await db.execute('UPDATE order_lines SET technician_note=? WHERE order_id=?', [
+    'PRIVATE_TECHNICIAN_NOTE',
+    publicOrder,
+  ]);
+  await t.test(
+    'BE-044 public lookup returns only the documented fields without login',
+    async () => {
+      const result = await lookup(publicHash);
+      assert.equal(result.status, 200, JSON.stringify(result.body));
+      assert.equal(result.body.message, 'Read private-link customer order status successful');
+      const data = result.body.data;
+      assert.deepEqual(
+        Object.keys(data).sort(),
+        [
+          'order_id',
+          'vehicle',
+          'status',
+          'status_name',
+          'estimated_ready_date',
+          'notes_for_customer',
+          'jobs',
+          'subtotal',
+          'vat_rate',
+          'vat_amount',
+          'total',
+          'currency',
+          'paid',
+        ].sort(),
+      );
+      assert.deepEqual(
+        Object.keys(data.vehicle).sort(),
+        ['year', 'make', 'model', 'color', 'plate'].sort(),
+      );
+      assert.deepEqual(Object.keys(data.jobs[0]).sort(), ['service_name', 'line_status'].sort());
+      assert.equal(data.order_id, publicOrder);
+      assert.equal(data.status, 4);
+      assert.equal(data.status_name, 'Completed');
+      assert.equal(data.notes_for_customer, 'Please call before collection.');
+      assert.deepEqual(
+        [data.subtotal, data.vat_rate, data.vat_amount, data.total, data.paid],
+        ['0.10', '5.00', '0.01', '0.11', false],
+      );
+      for (const secret of [
+        publicHash,
+        'PRIVATE_INTERNAL_NOTE',
+        'PRIVATE_TECHNICIAN_NOTE',
+        'sara@example.com',
+        'password_hash',
+        'received_by',
+        'technician_id',
+        'history',
+        'vin',
+      ])
+        assert.equal(JSON.stringify(data).includes(secret), false);
+      assert.equal(result.headers.get('cache-control'), 'no-store');
+      assert.equal(result.headers.get('referrer-policy'), 'no-referrer');
+    },
+  );
+  await t.test(
+    'BE-044 malformed, numeric and unknown hashes have identical 404 responses',
+    async () => {
+      const unknown = await lookup('0'.repeat(64));
+      assert.equal(unknown.status, 404);
+      for (const invalid of ['123', 'a'.repeat(63), 'A'.repeat(64), 'g'.repeat(64)]) {
+        const result = await lookup(invalid);
+        assert.equal(result.status, 404);
+        assert.deepEqual(result.body, unknown.body);
+        assert.equal(result.headers.get('cache-control'), 'no-store');
+      }
+      const query = await lookup(publicHash + '?unknown=1');
+      assert.equal(query.status, 400);
+    },
+  );
+  await t.test(
+    'BE-044 shows current payment and inactive customer orders without adding business records',
+    async () => {
+      await post(publicOrder);
+      await pay(publicOrder);
+      await db.execute('UPDATE customers SET active=0 WHERE customer_id=?', [c.insertId]);
+      const before = await db.execute('SELECT COUNT(*) AS n FROM order_history WHERE order_id=?', [
+        publicOrder,
+      ]);
+      for (let i = 0; i < 2; i++) assert.equal((await lookup(publicHash)).body.data.paid, true);
+      const after = await db.execute('SELECT COUNT(*) AS n FROM order_history WHERE order_id=?', [
+        publicOrder,
+      ]);
+      assert.deepEqual(after, before);
+      await db.execute('UPDATE customers SET active=1 WHERE customer_id=?', [c.insertId]);
+    },
+  );
+  await t.test(
+    'BE-044 limits lookup attempts at 120 per IP per minute with Retry-After',
+    async () => {
+      const { hashRateLimitKey } = await import('../../src/shared/auth/tokens.js');
+      const key = hashRateLimitKey(['public-lookup:ip', '127.0.0.1']);
+      await db.execute(
+        'INSERT INTO auth_rate_limits (key_hash,hit_count,window_ends_at) VALUES (?,119,DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 1 MINUTE)) ON DUPLICATE KEY UPDATE hit_count=119,window_ends_at=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 1 MINUTE)',
+        [key],
+      );
+      assert.equal((await lookup(publicHash)).status, 200);
+      const limited = await lookup(publicHash);
+      assert.equal(limited.status, 429);
+      assert.ok(Number(limited.headers.get('retry-after')) >= 1);
+      assert.equal(limited.headers.get('cache-control'), 'no-store');
+      assert.equal(limited.headers.get('referrer-policy'), 'no-referrer');
+      assert.equal(JSON.stringify(limited.body).includes(publicHash), false);
+      await db.execute('DELETE FROM auth_rate_limits WHERE key_hash=?', [key]);
+    },
+  );
 });

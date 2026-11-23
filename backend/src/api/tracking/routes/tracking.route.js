@@ -1,12 +1,14 @@
 import { Router } from 'express';
+import { publicLookupRateLimit } from '../../../middleware/rate-limits.js';
+import { publicOrderStatusValidation } from '../validations/tracking.validation.js';
+import { publicOrderStatusController } from '../controller/tracking.controller.js';
 
 const router = Router();
-
-// Mounted at /api/public/orders.
-// Planned endpoints (add handlers when implementing each task):
-// BE-044  GET   /:order_hash
-
-// Import your controllers and validation here when the feature is ready.
-// Write local paths only; do not repeat /api or the resource prefix.
-
+// Public bearer-link lookup; malformed attempts also count toward the IP limit.
+router.get(
+  '/:order_hash',
+  publicLookupRateLimit,
+  publicOrderStatusValidation,
+  publicOrderStatusController,
+);
 export default router;

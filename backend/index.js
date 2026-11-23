@@ -12,6 +12,7 @@ import { requireTrustedOrigin } from './src/middleware/csrf.js';
 import { notFound } from './src/middleware/not-found.js';
 import { errorHandler } from './src/middleware/error-handler.js';
 import { startAuthTableCleanup } from './src/shared/auth/cleanup.js';
+import { publicTrackingPrivacy } from './src/middleware/public-tracking-privacy.js';
 import { logInfo } from './src/utils/log.js';
 
 export const app = express();
@@ -23,6 +24,7 @@ app.use((req, res, next) => {
   res.set('X-Request-ID', req.id);
   next();
 });
+app.use('/api/public/orders', publicTrackingPrivacy);
 app.use(helmet());
 app.use(cors({ origin: env.corsOrigin, credentials: true }));
 app.use(express.json({ limit: '256kb' }));

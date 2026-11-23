@@ -35,12 +35,12 @@ export function errorHandler(error, req, res, next) {
     logError({
       request_id: req.id,
       method: req.method,
-      route: req.originalUrl ? req.originalUrl.split('?')[0] : undefined,
+      route: req.logRoute || (req.originalUrl ? req.originalUrl.split('?')[0] : undefined),
       status_code: statusCode,
-      error_name: error.name,
-      code: error.code,
-      error: error.message,
-      stack: error.stack,
+      error_name: req.logRoute ? 'Error' : error.name,
+      code: req.logRoute ? undefined : error.code,
+      error: req.logRoute ? undefined : error.message,
+      stack: req.logRoute ? undefined : error.stack,
     });
   }
 
