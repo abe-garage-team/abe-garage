@@ -1119,6 +1119,29 @@ test('Billing and public tracking MySQL/HTTP acceptance', async (t) => {
       );
     },
   );
+  await t.test('BE-049 thrown async route errors retain the safe central envelope', async () => {
+    const { default: router } = await import('../../src/api/setup/routes/setup.route.js');
+    const { asyncHandler } = await import('../../src/utils/async-handler.js');
+    router.get(
+      '/__acceptance-async-error',
+      asyncHandler(async () => {
+        throw new Error('SYNTHETIC_PRIVATE_ERROR');
+      }),
+    );
+    const layer = router.stack[router.stack.length - 1];
+    try {
+      const result = await request('GET', '/__acceptance-async-error');
+      assert.equal(result.status, 500);
+      assert.deepEqual(result.body, {
+        status: 'error',
+        message: 'Something went wrong',
+        data: null,
+        code: 'INTERNAL_ERROR',
+      });
+    } finally {
+      router.stack.splice(router.stack.indexOf(layer), 1);
+    }
+  });
   await t.test('BE-049 concurrent last-Admin demotions preserve an active Admin', async () => {
     const { updateEmployeeService } =
       await import('../../src/api/employees/service/employee.service.js');

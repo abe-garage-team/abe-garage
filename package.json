@@ -29,7 +29,10 @@
     "db:setup": "npm run db:setup --workspace backend",
     "db:migrate": "npm run db:migrate --workspace backend",
     "db:migrate:status": "npm run db:migrate:status --workspace backend",
-    "seed:admin": "npm run seed:admin --workspace backend"
+    "seed:admin": "npm run seed:admin --workspace backend",
+    "test:acceptance": "node scripts/run-acceptance.js",
+    "acceptance:coverage": "node scripts/acceptance-coverage.js --write",
+    "acceptance:release": "node scripts/acceptance-coverage.js --release && npm run test:acceptance"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       mysql:
-        image: mysql:8.0
+        image: mysql:8.0.46
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: abe_garage_test
@@ -57,6 +57,9 @@ jobs:
 
       - name: Seed the initial Admin
         run: npm run seed:admin
+
+      - name: Require acceptance tests with MySQL
+        run: npm run test:acceptance
 
       - name: Run all quality checks
         run: npm run check

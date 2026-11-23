@@ -1,0 +1,411 @@
+{
+  "meaning": "Registration inventory, not a passing acceptance certificate",
+  "endpoints": [
+    {
+      "task_id": "BE-004",
+      "owner": "Member 1",
+      "priority": "Must",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-004b",
+      "owner": "Member 1",
+      "priority": "Must",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-005",
+      "owner": "Member 1",
+      "priority": "Must (agreed addition)",
+      "method": "POST",
+      "path": "/api/auth/forgot-password",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-006",
+      "owner": "Member 1",
+      "priority": "Must (agreed addition)",
+      "method": "POST",
+      "path": "/api/auth/reset-password",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-007",
+      "owner": "Member 1",
+      "priority": "Should",
+      "method": "PATCH",
+      "path": "/api/auth/password",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-008",
+      "owner": "Member 1",
+      "priority": "Must (agreed addition)",
+      "method": "GET",
+      "path": "/api/profile",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-009",
+      "owner": "Member 1",
+      "priority": "Must",
+      "method": "POST",
+      "path": "/api/employees",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-010",
+      "owner": "Member 1",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/employees",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-011",
+      "owner": "Member 1",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/employees/:employee_id",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-012",
+      "owner": "Member 1",
+      "priority": "Must",
+      "method": "PATCH",
+      "path": "/api/employees/:employee_id",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-013",
+      "owner": "Member 1",
+      "priority": "Must (supporting endpoint)",
+      "method": "GET",
+      "path": "/api/roles",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-014",
+      "owner": "Member 1",
+      "priority": "Must (supporting endpoint)",
+      "method": "GET",
+      "path": "/api/settings",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-015",
+      "owner": "Member 1",
+      "priority": "Must (supporting endpoint)",
+      "method": "PATCH",
+      "path": "/api/settings",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-016",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "POST",
+      "path": "/api/customers",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-017",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/customers",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-018",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/customers/:customer_id",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-019",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "PATCH",
+      "path": "/api/customers/:customer_id",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-020",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "POST",
+      "path": "/api/vehicles",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-021",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/customers/:customer_id/vehicles",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-022",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/vehicles/:vehicle_id",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-023",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "PATCH",
+      "path": "/api/vehicles/:vehicle_id",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-024",
+      "owner": "Member 2",
+      "priority": "Should",
+      "method": "GET",
+      "path": "/api/vehicles/:vehicle_id/orders",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-025",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "POST",
+      "path": "/api/services",
+      "registered": false,
+      "acceptance": "Blocked: endpoint not implemented"
+    },
+    {
+      "task_id": "BE-026",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/services",
+      "registered": false,
+      "acceptance": "Blocked: endpoint not implemented"
+    },
+    {
+      "task_id": "BE-027",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "PATCH",
+      "path": "/api/services/:service_id",
+      "registered": false,
+      "acceptance": "Blocked: endpoint not implemented"
+    },
+    {
+      "task_id": "BE-028",
+      "owner": "Member 2",
+      "priority": "Should (scope overlap resolved for release)",
+      "method": "GET",
+      "path": "/api/public/services",
+      "registered": false,
+      "acceptance": "Blocked: endpoint not implemented"
+    },
+    {
+      "task_id": "BE-029",
+      "owner": "Member 3",
+      "priority": "Must",
+      "method": "POST",
+      "path": "/api/orders",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-030",
+      "owner": "Member 3",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/orders",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-031",
+      "owner": "Member 3",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/orders/:order_id",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-032",
+      "owner": "Member 3",
+      "priority": "Must; custom prices Should",
+      "method": "PATCH",
+      "path": "/api/orders/:order_id",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-033",
+      "owner": "Member 3",
+      "priority": "Must",
+      "method": "PATCH",
+      "path": "/api/orders/:order_id/approval",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-034",
+      "owner": "Member 3",
+      "priority": "Should",
+      "method": "POST",
+      "path": "/api/orders/:order_id/lines",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-035",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "PATCH",
+      "path": "/api/order-lines/:line_id/technician",
+      "registered": false,
+      "acceptance": "Blocked: endpoint not implemented"
+    },
+    {
+      "task_id": "BE-036",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/my-jobs",
+      "registered": false,
+      "acceptance": "Blocked: endpoint not implemented"
+    },
+    {
+      "task_id": "BE-037",
+      "owner": "Member 2",
+      "priority": "Must",
+      "method": "PATCH",
+      "path": "/api/order-lines/:line_id/status",
+      "registered": false,
+      "acceptance": "Blocked: endpoint not implemented"
+    },
+    {
+      "task_id": "BE-038",
+      "owner": "Member 2",
+      "priority": "Should",
+      "method": "PATCH",
+      "path": "/api/order-lines/:line_id/note",
+      "registered": false,
+      "acceptance": "Blocked: endpoint not implemented"
+    },
+    {
+      "task_id": "BE-039",
+      "owner": "Member 3",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/orders/:order_id/estimate",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-040",
+      "owner": "Member 4",
+      "priority": "Must (supporting endpoint)",
+      "method": "POST",
+      "path": "/api/orders/:order_id/invoice",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-041",
+      "owner": "Member 4",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/orders/:order_id/invoice",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-042",
+      "owner": "Member 4",
+      "priority": "Must",
+      "method": "PATCH",
+      "path": "/api/orders/:order_id/payment",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-044",
+      "owner": "Member 4",
+      "priority": "Must",
+      "method": "GET",
+      "path": "/api/public/orders/:order_hash",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-045",
+      "owner": "Member 4",
+      "priority": "Should",
+      "method": "POST",
+      "path": "/api/orders/:order_id/resend-email",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-046",
+      "owner": "Member 4",
+      "priority": "Must; money totals Should",
+      "method": "GET",
+      "path": "/api/dashboard",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-047",
+      "owner": "Member 1",
+      "priority": "Must; repeat safety Should",
+      "method": "POST",
+      "path": "/api/install",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    },
+    {
+      "task_id": "BE-048",
+      "owner": "Member 1",
+      "priority": "Must (operational)",
+      "method": "GET",
+      "path": "/api/health",
+      "registered": true,
+      "acceptance": "Owner verification required; registration alone does not prove correctness"
+    }
+  ],
+  "blocked_tasks": ["BE-025", "BE-026", "BE-027", "BE-028", "BE-035", "BE-036", "BE-037", "BE-038"]
+}
