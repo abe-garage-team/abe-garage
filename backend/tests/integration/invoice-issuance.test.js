@@ -136,7 +136,32 @@ test('BE-040 MySQL and HTTP acceptance', async (t) => {
     });
     return { status: response.status, body: await response.json() };
   }
+  async function getInvoice(id, who = 'manager') {
+    const headers = {};
+    if (who) headers.Cookie = staff[who].cookie;
+    const response = await fetch(base + '/api/orders/' + id + '/invoice', { headers });
+    return { status: response.status, body: await response.json() };
+  }
+
   const id = await order();
+  await t.test(
+    'BE-041 returns 404 before issuance without creating invoice or audit rows',
+    async () => {
+      const response = await getInvoice(id);
+      assert.equal(response.status, 404);
+      assert.equal(response.body.data, null);
+      assert.equal((await getInvoice(4294967295)).status, 404);
+      const [[invoices]] = await db.execute('SELECT COUNT(*) AS n FROM invoices WHERE order_id=?', [
+        id,
+      ]);
+      const [[history]] = await db.execute(
+        'SELECT COUNT(*) AS n FROM order_history WHERE order_id=?',
+        [id],
+      );
+      assert.equal(Number(invoices.n), 0);
+      assert.equal(Number(history.n), 0);
+    },
+  );
   let issued;
   await t.test(
     'missing, revoked, expired, inactive and technician sessions are rejected',
@@ -220,6 +245,39 @@ test('BE-040 MySQL and HTTP acceptance', async (t) => {
     );
     assert.equal(Number(audit.n), 1);
   });
+  await t.test(
+    'BE-041 GET returns the historical document without invoice/history writes',
+    async () => {
+      const result = await getInvoice(id);
+      assert.equal(result.status, 200);
+      assert.equal(result.body.message, 'Read issued invoice successful');
+      assert.deepEqual(result.body.data, issued);
+      assert.deepEqual((await getInvoice(id, 'admin')).body.data, issued);
+      const [[audit]] = await db.execute(
+        'SELECT COUNT(*) AS n FROM order_history WHERE order_id=?',
+        [id],
+      );
+      assert.equal(Number(audit.n), 1);
+    },
+  );
+  await t.test('BE-041 GET enforces active office sessions and validates input', async () => {
+    for (const [who, status] of [
+      [null, 401],
+      ['revoked', 401],
+      ['expired', 401],
+      ['inactive', 403],
+      ['technician', 403],
+    ]) {
+      assert.equal((await getInvoice(id, who)).status, status);
+    }
+    for (const invalid of ['0', '-1', 'abc', '1.5', '4294967296']) {
+      assert.equal((await getInvoice(invalid)).status, 400);
+    }
+    const result = await fetch(base + '/api/orders/' + id + '/invoice?unknown=1', {
+      headers: { Cookie: staff.manager.cookie },
+    });
+    assert.equal(result.status, 400);
+  });
   await t.test('invalid input and CSRF fail without inserting invoices', async () => {
     for (const invalid of ['0', '-1', '1.5', 'abc', '4294967296'])
       assert.equal((await post(invalid)).status, 400);
@@ -284,6 +342,9 @@ test('BE-040 MySQL and HTTP acceptance', async (t) => {
       ]);
       const result = await post(id);
       assert.equal(result.body.data.paid, true);
+      const read = await getInvoice(id);
+      assert.equal(read.status, 200);
+      assert.deepEqual(read.body.data, result.body.data);
       assert.equal(result.body.data.paid_received_by, staff.manager.id);
       assert.deepEqual(
         { ...result.body.data, paid: false, paid_at: null, paid_received_by: null },

@@ -4,7 +4,7 @@ import { validationHandler } from '../../../middleware/validation-handler.js';
 import { rejectUnknownQueryFields } from '../../../middleware/validators.js';
 
 function noInvoiceBody(req, _res, next) {
-  // Reject even {} and unparsed content types: issuance takes no client financial data.
+  // Reject even {} and unparsed content types: invoice endpoints take no client financial data.
   if (Number(req.get('Content-Length') || 0) > 0 || req.get('Transfer-Encoding')) {
     return next(new BadRequestError('This request must not include a body'));
   }
@@ -21,3 +21,6 @@ export const issueInvoiceValidation = [
     .toInt(),
   validationHandler,
 ];
+
+// Both endpoints accept only the validated path ID, without a body or query fields.
+export const getInvoiceValidation = [...issueInvoiceValidation];

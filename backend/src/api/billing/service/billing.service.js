@@ -109,3 +109,36 @@ export function createBillingService({ transaction = withTransaction } = {}) {
 }
 
 export const { issueInvoiceService } = createBillingService();
+
+// Read an already-issued document. This function never creates invoices or history.
+export async function getInvoiceService(orderId) {
+  if (!Number.isSafeInteger(orderId) || orderId < 1 || orderId > 4294967295) {
+    throw new BadRequestError('Order ID must be a positive integer');
+  }
+
+  // Use one consistent read transaction for the document, lines and payment metadata.
+  return withTransaction(async (db) => {
+    const [[invoice]] = await db.execute(
+      `SELECT i.*, o.vehicle_id, o.status, v.customer_id
+       FROM v_invoice_financials i
+       JOIN orders o ON o.order_id = i.order_id
+       JOIN vehicles v ON v.vehicle_id = o.vehicle_id
+       WHERE i.order_id = ?`,
+      [orderId],
+    );
+    if (!invoice) throw new NotFoundError('Order or issued invoice not found');
+
+    const [lines] = await db.execute(
+      `SELECT line_id, service_name, service_description AS description, line_price
+       FROM v_invoice_lines WHERE invoice_id = ? ORDER BY line_id`,
+      [invoice.invoice_id],
+    );
+    const payment =
+      Number(invoice.paid) === 1
+        ? { paid_at: invoice.paid_at, received_by: invoice.paid_received_by }
+        : null;
+
+    // Reuse the issue-invoice presenter so GET and POST have identical safe fields.
+    return presentInvoice({ invoice, order: invoice, lines, payment });
+  });
+}
