@@ -2,7 +2,7 @@
 
 BE-040 is implemented: POST /api/orders/:order_id/invoice.
 BE-041 is implemented: GET /api/orders/:order_id/invoice.
-BE-042 (cash payment) remains a separate task.
+BE-042 is implemented: PATCH /api/orders/:order_id/payment.
 
 ## Issue invoice
 
@@ -72,3 +72,30 @@ The shared MySQL/HTTP test suite covers both BE-040 and BE-041, including GET be
 role/session failures, invalid IDs/query fields, repeated reads without audit writes, historical
 snapshot stability and payment updates. Postman Billing > Read invoice uses invoice_order_id
 and the existing login cookie. Issue an invoice first; a GET cannot issue one for you.
+
+## Cash payment (BE-042)
+
+PATCH /api/orders/:order_id/payment requires an active Manager/Admin session, a trusted Origin
+header, and exactly {"paid": true}. False, strings, amounts, methods, timestamps, collector IDs,
+unknown fields and query parameters are rejected. There are no partial payments or refunds.
+
+recordCashPaymentService locks the parent order first, then the invoice and payment. Missing
+orders return 404; incomplete orders or missing invoices return 409. On first settlement, it
+inserts a cash_payments row and a payment_recorded order_history event in the same transaction.
+The database supplies the UTC paid_at value; received_by comes from the authenticated session.
+If either insert fails, neither persists. Repeat and concurrent requests return the original
+collector/time without writing another payment or audit event. The cash_payments primary key
+is an additional uniqueness guard. Issued document facts and order status are not changed.
+
+The response is 200 with order_id, invoice_number, paid, paid_at, paid_received_by, total and
+currency. Total comes from the existing invoice financial view, never a client amount. The
+invoice GET endpoint immediately reflects the committed payment while retaining the historical
+invoice identity. Future dashboard totals must group payment by cash_payments.paid_at, not the
+order creation or invoice issue date.
+
+Use Postman Billing > Record cash payment after issuing the invoice. invoice_order_id selects
+the order. Send it again with a different authorized user to verify that the original collector
+and time remain unchanged. The shared isolated MySQL acceptance suite covers strict inputs,
+roles/sessions/CSRF, prerequisite errors, repeat settlement, concurrent calls, and a simulated
+audit-write failure followed by successful retry. Its failure trigger exists only in the unique
+temporary test database and is removed afterward. No schema migration is needed.

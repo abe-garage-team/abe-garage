@@ -690,6 +690,58 @@
               }
             }
           ]
+        },
+        {
+          "name": "Record cash payment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paid\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/{{invoice_order_id}}/payment",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "{{invoice_order_id}}", "payment"]
+            },
+            "description": "BE-042: completed order with issued invoice; active Manager/Admin session. Only paid=true is accepted. Repeat calls preserve the original collector and timestamp. No partial payment or refund."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cash payment succeeds', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.test('Returns recorded settlement', () => {",
+                  "    pm.expect(data.order_id).to.eql(Number(pm.variables.get('invoice_order_id')));",
+                  "    pm.expect(data.paid).to.eql(true);",
+                  "    pm.expect(data.paid_at).to.be.a('string');",
+                  "    pm.expect(data.paid_received_by).to.be.a('number');",
+                  "    pm.expect(data.total).to.be.a('string');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
