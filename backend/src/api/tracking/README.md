@@ -1,7 +1,7 @@
 # Order tracking
 
 BE-044 is implemented: GET /api/public/orders/:order_hash.
-BE-045 (staff resend endpoint) remains a separate task.
+BE-045 is implemented: POST /api/orders/:order_id/resend-email.
 
 ## Private-link lookup
 
@@ -46,3 +46,40 @@ Postman Public tracking > Read order status uses public_order_hash and intention
 Set its current local value from a test order's private tracking link. A placeholder hash returns
 404 until you supply a real local value. Do not export that real value with the collection.
 The frontend tracking page is still a placeholder; implementing that page is a separate UI task.
+
+## Resend order tracking email (BE-045)
+
+POST /api/orders/:order_id/resend-email requires an active Manager/Admin session and trusted
+Origin header. Send no body (including no empty JSON object) and no query parameters. The
+only input is a positive order ID. Recipient, hash, status and customer name are read from
+stored records; the actor is taken from the session. Missing orders return 404. Inactive
+customer records remain eligible for historical-order emails.
+
+The service reads current contact data in one query, then calls the existing resendOrderEmail
+adapter outside a transaction. Completed orders use the car-ready template; all other states
+use the tracking template. The adapter builds the HTTPS link from FRONTEND_URL, validates the
+stored recipient, and records email_sent or email_failed in order_history without a link/hash.
+No generic send-mail endpoint is exposed. No order facts or payment status are changed.
+
+Success returns 200 with {order_id, email_status: 'sent'}, meaning transport acceptance rather
+than inbox delivery. Email/configuration failure returns controlled 503 with generic message
+and {order_id, email_status: 'failed'}. Automatic notifications keep their existing safe failure
+behavior. History-write failures are logged separately by the adapter and never trigger a
+duplicate send after SMTP acceptance; durable delivery/exactly-once guarantees are not claimed.
+
+Two persistent MySQL limits apply after authentication, permissions and validation: 10 attempts
+per caller per minute across orders, and 3 per order per minute across callers. Failed sends
+and missing-order lookups consume attempts. Invalid input and unauthorized requests do not.
+429 includes Retry-After. IDs are canonicalized before rate-limit keys are generated, so
+leading zeroes cannot bypass the order limit. Only hashed keys are stored.
+
+Use HTTPS FRONTEND_URL and MAIL_ADAPTER=fake locally to inspect in-memory test messages without
+SMTP. HTTP localhost link configuration intentionally returns 503 for explicit resend; it does
+not make a broken HTTPS server work by changing the scheme. Use the existing Copy link fallback
+with an actually hosted HTTPS frontend. Keep secrets and real tokens out of committed examples.
+
+Postman Order notifications > Resend tracking email uses invoice_order_id only as a convenient
+existing order ID variable; an invoice is not required to resend. Log in first and send no body.
+Acceptance tests use fake mail and an isolated MySQL database to cover roles/sessions/CSRF,
+input rejection, current-recipient/template selection, inactive customers, safe failure/history,
+per-order/per-caller limits and simultaneous requests. Live SMTP inbox delivery is not tested.

@@ -787,6 +787,47 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Order notifications",
+      "item": [
+        {
+          "name": "Resend tracking email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{invoice_order_id}}/resend-email",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "{{invoice_order_id}}", "resend-email"]
+            },
+            "description": "BE-045: Manager/Admin login required. Send no body. Uses current stored customer email and configured HTTPS FRONTEND_URL. No invoice required. 3 attempts/order/minute and 10/caller/minute. SMTP acceptance is not inbox delivery."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Resend accepted', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.test('Safe delivery result', () => {",
+                  "    pm.expect(body.message).to.eql('Resend order tracking email successful');",
+                  "    pm.expect(body.data).to.eql({order_id:Number(pm.variables.get('invoice_order_id')),email_status:'sent'});",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [

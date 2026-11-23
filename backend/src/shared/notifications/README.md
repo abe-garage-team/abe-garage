@@ -33,8 +33,8 @@ does not reinterpret accepted mail as failure or resend it.
 
 resendOrderEmail additionally accepts numeric status (4 selects car-ready; others tracking).
 It resolves true on acceptance and throws a controlled AppError(503) with
-{order_id, email_status: 'failed'} on delivery failure. BE-045 still owns its route, current customer
-lookup, authentication/authorization and per-order/per-caller rate limits.
+{order_id, email_status: 'failed'} on delivery failure. BE-045 provides its route, current customer
+lookup, authentication/authorization and per-order/per-caller rate limits in the tracking module.
 
 ## Integration
 
