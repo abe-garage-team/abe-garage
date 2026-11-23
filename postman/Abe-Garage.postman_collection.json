@@ -828,6 +828,44 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Read operational dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard"]
+            },
+            "description": "BE-046: active Manager/Admin session. No body/query. Local day, Monday-week and calendar-month summaries use GARAGE_TIMEZONE. Money uses payment time and stored invoice totals."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Dashboard succeeds', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.test('Returns counters and decimal summaries', () => {",
+                  "    pm.expect(body.message).to.eql('Read operational dashboard successful');",
+                  "    for (const key of ['awaiting_approval','in_progress','completed_today','unpaid']) pm.expect(body.data.counters[key]).to.be.a('number');",
+                  "    pm.expect(body.data.money.paid_this_week).to.match(/^\\d+\\.\\d{2}$/);",
+                  "    pm.expect(body.data.money.paid_this_month).to.match(/^\\d+\\.\\d{2}$/);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
