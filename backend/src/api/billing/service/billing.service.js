@@ -5,6 +5,8 @@ import {
   ConflictError,
   AppError,
 } from '../../../utils/errors/index.js';
+import { toIsoUtc } from '../../../utils/serialize.js';
+import { formatMinor, moneyToMinor } from '../../../shared/order-domain/money.js';
 import { presentInvoice } from './invoice.presenter.js';
 
 export function createBillingService({ transaction = withTransaction } = {}) {
@@ -140,5 +142,66 @@ export async function getInvoiceService(orderId) {
 
     // Reuse the issue-invoice presenter so GET and POST have identical safe fields.
     return presentInvoice({ invoice, order: invoice, lines, payment });
+  });
+}
+
+// Full cash settlement only. The collector and time always come from the server.
+export async function recordCashPaymentService(orderId, actorId) {
+  if (
+    !Number.isSafeInteger(orderId) ||
+    orderId < 1 ||
+    orderId > 4294967295 ||
+    !Number.isSafeInteger(actorId) ||
+    actorId < 1
+  ) {
+    throw new BadRequestError('Order and actor IDs must be positive integers');
+  }
+  return withTransaction(async (db) => {
+    // Use the same parent-first lock order as invoice issuance.
+    const [[order]] = await db.execute(
+      'SELECT order_id, status FROM orders WHERE order_id = ? FOR UPDATE',
+      [orderId],
+    );
+    if (!order) throw new NotFoundError('Order not found');
+    const [[invoice]] = await db.execute(
+      'SELECT invoice_id, invoice_number FROM invoices WHERE order_id = ? FOR UPDATE',
+      [orderId],
+    );
+    if (Number(order.status) !== 4 || !invoice) {
+      throw new ConflictError('Complete order and issue invoice before payment', {
+        code: 'INVOICE_REQUIRED',
+      });
+    }
+    let [[payment]] = await db.execute(
+      'SELECT paid_at, received_by FROM cash_payments WHERE invoice_id = ? FOR UPDATE',
+      [invoice.invoice_id],
+    );
+    if (!payment) {
+      await db.execute('INSERT INTO cash_payments (invoice_id, received_by) VALUES (?, ?)', [
+        invoice.invoice_id,
+        actorId,
+      ]);
+      await db.execute(
+        'INSERT INTO order_history (order_id, employee_id, action) VALUES (?, ?, ?)',
+        [orderId, actorId, 'payment_recorded'],
+      );
+      [[payment]] = await db.execute(
+        'SELECT paid_at, received_by FROM cash_payments WHERE invoice_id = ?',
+        [invoice.invoice_id],
+      );
+    }
+    const [[totals]] = await db.execute(
+      'SELECT total, currency FROM v_invoice_financials WHERE invoice_id = ?',
+      [invoice.invoice_id],
+    );
+    return {
+      order_id: orderId,
+      invoice_number: invoice.invoice_number,
+      paid: true,
+      paid_at: toIsoUtc(payment.paid_at),
+      paid_received_by: Number(payment.received_by),
+      total: formatMinor(moneyToMinor(totals.total)),
+      currency: totals.currency,
+    };
   });
 }
