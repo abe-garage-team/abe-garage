@@ -1,12 +1,16 @@
 import { Router } from 'express';
+import { authenticate } from '../../../middleware/authentication.js';
+import { hasRole } from '../../../middleware/authorization.js';
+import { ROLES } from '../../../constants/roles.js';
+import { getDashboardValidation } from '../validations/dashboard.validation.js';
+import { getDashboardController } from '../controller/dashboard.controller.js';
 
 const router = Router();
-
-// Mounted at /api/dashboard.
-// Planned endpoints (add handlers when implementing each task):
-// BE-046  GET   /
-
-// Import your controllers and validation here when the feature is ready.
-// Write local paths only; do not repeat /api or the resource prefix.
-
+router.get(
+  '/',
+  authenticate,
+  hasRole(ROLES.MANAGER, ROLES.ADMIN),
+  getDashboardValidation,
+  getDashboardController,
+);
 export default router;
