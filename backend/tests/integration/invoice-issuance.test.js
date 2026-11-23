@@ -11,6 +11,7 @@ const schema = 'be040_test_' + randomBytes(8).toString('hex');
 process.env.DB_NAME = schema;
 process.env.AUTH_TOKEN_PEPPER = randomBytes(32).toString('hex');
 process.env.MAIL_ADAPTER = 'fake';
+process.env.FRONTEND_URL = 'https://garage.example.com';
 const { env } = await import('../../src/config/env.js');
 const { database: _database, connectionLimit: _limit, ...serverConfig } = env.db;
 
@@ -629,4 +630,166 @@ test('Billing and public tracking MySQL/HTTP acceptance', async (t) => {
       await db.execute('DELETE FROM auth_rate_limits WHERE key_hash=?', [key]);
     },
   );
+  const { getFakeSentMessages, clearFakeSentMessages } =
+    await import('../../src/shared/notifications/fake-transport.js');
+  const { hashRateLimitKey } = await import('../../src/shared/auth/tokens.js');
+  async function resend(id, who = 'manager', body, origin = new URL(env.frontendUrl).origin) {
+    const headers = { Origin: origin };
+    if (who) headers.Cookie = staff[who].cookie;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const [pathId, query] = String(id).split('?');
+    const response = await fetch(
+      base + '/api/orders/' + pathId + '/resend-email' + (query ? '?' + query : ''),
+      { method: 'POST', headers, body: body === undefined ? undefined : JSON.stringify(body) },
+    );
+    return { status: response.status, body: await response.json(), headers: response.headers };
+  }
+  async function seedResendLimit(scope, key, count) {
+    const hash = hashRateLimitKey(['resend-email:' + scope, String(key)]);
+    await db.execute(
+      'INSERT INTO auth_rate_limits (key_hash,hit_count,window_ends_at) VALUES (?,?,DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 1 MINUTE)) ON DUPLICATE KEY UPDATE hit_count=VALUES(hit_count),window_ends_at=VALUES(window_ends_at)',
+      [hash, count],
+    );
+  }
+  await t.test(
+    'BE-045 rejects unauthorized and malformed requests without sending mail',
+    async () => {
+      clearFakeSentMessages();
+      for (const [who, status] of [
+        [null, 401],
+        ['revoked', 401],
+        ['expired', 401],
+        ['inactive', 403],
+        ['technician', 403],
+      ])
+        assert.equal((await resend(publicOrder, who)).status, status);
+      for (const bad of ['0', '-1', 'abc', '1.5', '4294967296'])
+        assert.equal((await resend(bad)).status, 400);
+      for (const body of [
+        {},
+        { to: 'attacker@example.com' },
+        { order_hash: 'fake' },
+        { email: 'fake@example.com' },
+        [],
+      ])
+        assert.equal((await resend(publicOrder, 'manager', body)).status, 400);
+      assert.equal((await resend(publicOrder + '?unknown=1')).status, 400);
+      assert.equal(
+        (await resend(publicOrder, 'manager', undefined, 'https://untrusted.example')).status,
+        403,
+      );
+      assert.equal((await resend(4294967295)).status, 404);
+      assert.equal(getFakeSentMessages().length, 0);
+    },
+  );
+  const resendOrder = await order();
+  const [[resendRow]] = await db.execute('SELECT order_hash FROM orders WHERE order_id=?', [
+    resendOrder,
+  ]);
+  await t.test(
+    'BE-045 uses current email, fixed HTTPS origin and car-ready template for inactive customer history',
+    async () => {
+      clearFakeSentMessages();
+      await db.execute('UPDATE customers SET email=?,active=0 WHERE customer_id=?', [
+        'current@example.com',
+        c.insertId,
+      ]);
+      const result = await resend(resendOrder);
+      assert.equal(result.status, 200, JSON.stringify(result.body));
+      assert.deepEqual(result.body, {
+        status: 'success',
+        message: 'Resend order tracking email successful',
+        data: { order_id: resendOrder, email_status: 'sent' },
+      });
+      const [message] = getFakeSentMessages();
+      assert.equal(message.to, 'current@example.com');
+      assert.equal(message.subject, 'Your car is ready — Abe Garage');
+      assert.ok(
+        message.text.includes('https://garage.example.com/order-status/' + resendRow.order_hash),
+      );
+      const [history] = await db.execute(
+        'SELECT employee_id,action,details FROM order_history WHERE order_id=?',
+        [resendOrder],
+      );
+      assert.deepEqual(history, [
+        { employee_id: staff.manager.id, action: 'email_sent', details: null },
+      ]);
+      assert.equal(JSON.stringify(history).includes(resendRow.order_hash), false);
+      await db.execute('UPDATE customers SET active=1 WHERE customer_id=?', [c.insertId]);
+    },
+  );
+  await t.test(
+    'BE-045 Admin can resend a noncompleted order using the tracking template',
+    async () => {
+      clearFakeSentMessages();
+      const pending = await order({ completed: false });
+      const result = await resend(pending, 'admin');
+      assert.equal(result.status, 200);
+      assert.equal(getFakeSentMessages()[0].subject, 'Your Abe Garage order');
+      const [[row]] = await db.execute('SELECT status FROM orders WHERE order_id=?', [pending]);
+      assert.equal(row.status, 1);
+    },
+  );
+  await t.test(
+    'BE-045 invalid stored recipient returns safe 503, records failure and preserves the order',
+    async () => {
+      clearFakeSentMessages();
+      const failed = await order();
+      const [[before]] = await db.execute('SELECT * FROM orders WHERE order_id=?', [failed]);
+      await db.execute('UPDATE customers SET email=? WHERE customer_id=?', [
+        'invalid-email',
+        c.insertId,
+      ]);
+      try {
+        const result = await resend(failed);
+        assert.equal(result.status, 503);
+        assert.equal(result.body.message, 'Email could not be sent');
+        assert.deepEqual(result.body.data, { order_id: failed, email_status: 'failed' });
+        assert.equal(getFakeSentMessages().length, 0);
+        const [[after]] = await db.execute('SELECT * FROM orders WHERE order_id=?', [failed]);
+        assert.deepEqual(after, before);
+        const [history] = await db.execute(
+          'SELECT employee_id,action,details FROM order_history WHERE order_id=?',
+          [failed],
+        );
+        assert.deepEqual(history, [
+          { employee_id: staff.manager.id, action: 'email_failed', details: null },
+        ]);
+      } finally {
+        await db.execute('UPDATE customers SET email=? WHERE customer_id=?', [
+          'current@example.com',
+          c.insertId,
+        ]);
+      }
+    },
+  );
+  await t.test(
+    'BE-045 per-order limit applies across callers and returns Retry-After',
+    async () => {
+      clearFakeSentMessages();
+      await seedResendLimit('order', resendOrder, 2);
+      assert.equal((await resend(resendOrder, 'manager')).status, 200);
+      const result = await resend(resendOrder, 'admin');
+      assert.equal(result.status, 429);
+      assert.ok(Number(result.headers.get('retry-after')) >= 1);
+      assert.equal(getFakeSentMessages().length, 1);
+    },
+  );
+  await t.test('BE-045 per-caller limit applies across orders without sending email', async () => {
+    clearFakeSentMessages();
+    await seedResendLimit('caller', staff.admin.id, 10);
+    const another = await order();
+    assert.equal((await resend(another, 'admin')).status, 429);
+    assert.equal(getFakeSentMessages().length, 0);
+    await seedResendLimit('caller', staff.admin.id, 0);
+  });
+  await t.test('BE-045 concurrent resends cannot exceed the order limit', async () => {
+    clearFakeSentMessages();
+    const concurrent = await order();
+    await seedResendLimit('caller', staff.manager.id, 0);
+    await seedResendLimit('order', concurrent, 2);
+    const results = await Promise.all([resend(concurrent), resend(concurrent, 'admin')]);
+    assert.deepEqual(results.map((r) => r.status).sort(), [200, 429]);
+    assert.equal(getFakeSentMessages().length, 1);
+  });
 });

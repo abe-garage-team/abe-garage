@@ -1,7 +1,9 @@
-import { withTransaction } from '../../../config/db.js';
-import { NotFoundError } from '../../../utils/errors/index.js';
+import { pool, withTransaction } from '../../../config/db.js';
+import { BadRequestError, NotFoundError } from '../../../utils/errors/index.js';
 import { toIsoUtc } from '../../../utils/serialize.js';
 import { moneyToMinor, formatMinor } from '../../../shared/order-domain/money.js';
+
+import { resendOrderEmail } from '../../../shared/notifications/notification.service.js';
 
 const STATUS_NAMES = {
   1: 'Awaiting approval',
@@ -57,4 +59,36 @@ export async function publicOrderStatusService(orderHash) {
       paid: Number(order.paid) === 1,
     };
   });
+}
+
+export async function resendStatusEmailService(orderId, actorId) {
+  if (
+    !Number.isSafeInteger(orderId) ||
+    orderId < 1 ||
+    orderId > 4294967295 ||
+    !Number.isSafeInteger(actorId) ||
+    actorId < 1
+  ) {
+    throw new BadRequestError('Order and actor IDs must be positive integers');
+  }
+  // Read current contact details, even when the customer is inactive.
+  const [[order]] = await pool.execute(
+    `SELECT o.order_id, o.order_hash, o.status, c.email, c.first_name, c.last_name
+     FROM orders o JOIN vehicles v ON v.vehicle_id=o.vehicle_id
+     JOIN customers c ON c.customer_id=v.customer_id WHERE o.order_id=?`,
+    [orderId],
+  );
+  if (!order) throw new NotFoundError('Order not found');
+
+  // SMTP happens outside a database transaction; the adapter records the result.
+  // It throws a safe 503 on failure, which the controller forwards centrally.
+  await resendOrderEmail({
+    to: order.email,
+    customerName: [order.first_name, order.last_name].filter(Boolean).join(' '),
+    orderHash: order.order_hash,
+    orderId: Number(order.order_id),
+    status: Number(order.status),
+    employeeId: actorId,
+  });
+  return { order_id: Number(order.order_id), email_status: 'sent' };
 }
