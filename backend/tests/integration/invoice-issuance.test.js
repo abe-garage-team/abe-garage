@@ -14,7 +14,7 @@ process.env.MAIL_ADAPTER = 'fake';
 const { env } = await import('../../src/config/env.js');
 const { database: _database, connectionLimit: _limit, ...serverConfig } = env.db;
 
-test('BE-040 MySQL and HTTP acceptance', async (t) => {
+test('BE-040/BE-041 MySQL and HTTP acceptance', async (t) => {
   let serverDb;
   try {
     serverDb = await mysql.createConnection(serverConfig);
