@@ -14,7 +14,7 @@ process.env.MAIL_ADAPTER = 'fake';
 const { env } = await import('../../src/config/env.js');
 const { database: _database, connectionLimit: _limit, ...serverConfig } = env.db;
 
-test('BE-040/BE-041 MySQL and HTTP acceptance', async (t) => {
+test('BE-040/BE-041/BE-042 MySQL and HTTP acceptance', async (t) => {
   let serverDb;
   try {
     serverDb = await mysql.createConnection(serverConfig);
@@ -352,6 +352,137 @@ test('BE-040/BE-041 MySQL and HTTP acceptance', async (t) => {
       );
     },
   );
+
+  async function pay(
+    id,
+    who = 'manager',
+    body = { paid: true },
+    origin = new URL(env.frontendUrl).origin,
+  ) {
+    const headers = { 'Content-Type': 'application/json', Origin: origin };
+    if (who) headers.Cookie = staff[who].cookie;
+    const response = await fetch(base + '/api/orders/' + id + '/payment', {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify(body),
+    });
+    return { status: response.status, body: await response.json() };
+  }
+  await t.test('BE-042 enforces role/session checks and strict payment input', async () => {
+    for (const [who, status] of [
+      [null, 401],
+      ['revoked', 401],
+      ['expired', 401],
+      ['inactive', 403],
+      ['technician', 403],
+    ])
+      assert.equal((await pay(id, who)).status, status);
+    for (const body of [
+      {},
+      { paid: false },
+      { paid: 'true' },
+      { paid: 1 },
+      { paid: null },
+      { paid: true, total: '0.01' },
+      { paid: true, paid_at: '2020-01-01' },
+      { paid: true, paid_received_by: 1 },
+      [],
+    ])
+      assert.equal((await pay(id, 'manager', body)).status, 400);
+    for (const invalid of [0, -1, 'abc', '1.5', 4294967296])
+      assert.equal((await pay(invalid)).status, 400);
+    assert.equal(
+      (await pay(id, 'manager', { paid: true }, 'https://untrusted.example')).status,
+      403,
+    );
+    assert.equal((await pay(4294967295)).status, 404);
+  });
+  await t.test(
+    'BE-042 requires a completed order and issued invoice without creating payment',
+    async () => {
+      const incomplete = await order({ completed: false });
+      const unissued = await order();
+      assert.equal((await pay(incomplete)).status, 409);
+      assert.equal((await pay(unissued)).status, 409);
+    },
+  );
+  await t.test(
+    'BE-042 records full cash settlement once and preserves the first collector and time',
+    async () => {
+      const paymentOrder = await order();
+      await post(paymentOrder);
+      const first = await pay(paymentOrder);
+      assert.equal(first.status, 200, JSON.stringify(first.body));
+      assert.equal(first.body.message, 'Record cash payment successful');
+      assert.deepEqual(
+        Object.keys(first.body.data).sort(),
+        [
+          'order_id',
+          'invoice_number',
+          'paid',
+          'paid_at',
+          'paid_received_by',
+          'total',
+          'currency',
+        ].sort(),
+      );
+      assert.equal(first.body.data.paid, true);
+      assert.equal(first.body.data.paid_received_by, staff.manager.id);
+      assert.equal(first.body.data.total, '0.11');
+      assert.equal(first.body.data.currency, 'ETB');
+      assert.ok(first.body.data.paid_at);
+      assert.deepEqual((await pay(paymentOrder, 'admin')).body.data, first.body.data);
+      const [[audit]] = await db.execute(
+        "SELECT COUNT(*) AS n FROM order_history WHERE order_id=? AND action='payment_recorded'",
+        [paymentOrder],
+      );
+      assert.equal(Number(audit.n), 1);
+      const read = await getInvoice(paymentOrder);
+      assert.equal(read.body.data.paid, true);
+      assert.equal(read.body.data.paid_at, first.body.data.paid_at);
+      assert.equal(read.body.data.status, 4);
+    },
+  );
+  await t.test(
+    'BE-042 simultaneous settlements create one payment and one audit record',
+    async () => {
+      const concurrent = await order();
+      await post(concurrent);
+      const results = await Promise.all([pay(concurrent), pay(concurrent, 'admin')]);
+      assert.deepEqual(
+        results.map((r) => r.status),
+        [200, 200],
+      );
+      assert.deepEqual(results[0].body.data, results[1].body.data);
+      const [[row]] = await db.execute(
+        'SELECT COUNT(*) AS n FROM cash_payments cp JOIN invoices i ON i.invoice_id=cp.invoice_id WHERE i.order_id=?',
+        [concurrent],
+      );
+      const [[audit]] = await db.execute(
+        "SELECT COUNT(*) AS n FROM order_history WHERE order_id=? AND action='payment_recorded'",
+        [concurrent],
+      );
+      assert.equal(Number(row.n), 1);
+      assert.equal(Number(audit.n), 1);
+    },
+  );
+  await t.test('BE-042 audit failure rolls payment back and hides database errors', async () => {
+    const failed = await order();
+    await post(failed);
+    await db.query(
+      "CREATE TRIGGER be042_test_audit_failure BEFORE INSERT ON order_history FOR EACH ROW BEGIN IF NEW.action='payment_recorded' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Test audit failure'; END IF; END",
+    );
+    try {
+      const result = await pay(failed);
+      assert.equal(result.status, 500);
+      assert.equal(result.body.data, null);
+      assert.equal(JSON.stringify(result.body).includes('Test audit failure'), false);
+      assert.equal((await getInvoice(failed)).body.data.paid, false);
+    } finally {
+      await db.query('DROP TRIGGER be042_test_audit_failure');
+    }
+    assert.equal((await pay(failed)).status, 200);
+  });
   await t.test('failed transaction rolls back invoice and history together', async () => {
     const rollbackOrder = await order();
     const service = createBillingService({
