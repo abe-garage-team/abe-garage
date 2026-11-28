@@ -1,7 +1,8 @@
 # Billing
 
 BE-040 is implemented: POST /api/orders/:order_id/invoice.
-BE-041 (GET invoice) and BE-042 (cash payment) remain separate tasks.
+BE-041 is implemented: GET /api/orders/:order_id/invoice.
+BE-042 (cash payment) remains a separate task.
 
 ## Issue invoice
 
@@ -51,3 +52,23 @@ payment metadata. Use fixtures while BE-037 technician completion remains unimpl
 In Postman, log in as Manager/Admin, set invoice_order_id to an existing completed order, then
 send Billing > Issue invoice. Repeat it to see 200 and the same document. Do not fabricate
 completion in a shared database. The server returns printable JSON; PDF rendering is a client task.
+
+## Read invoice (BE-041)
+
+GET /api/orders/:order_id/invoice requires an active Manager/Admin session. Send no body or
+query parameters. It returns 200 with the same document fields as issuance and message
+"Read issued invoice successful". Missing orders and not-yet-issued invoices return 404.
+GET never calls the issuance function, creates an invoice, or adds an order history event.
+Authentication may still touch/extend the existing session as in other protected endpoints.
+
+getInvoiceService uses a transaction to read the invoice and its ordered lines from one
+consistent database snapshot. The first SELECT uses v_invoice_financials for stored invoice
+identity, agreed financial facts and live payment metadata; the second reads v_invoice_lines.
+Both results go through the existing presentInvoice function. This keeps POST and GET output
+consistent without repeating formatting or calculating rules. Customer/garage/vehicle profile
+edits do not replace the invoice's historical fields.
+
+The shared MySQL/HTTP test suite covers both BE-040 and BE-041, including GET before issuance,
+role/session failures, invalid IDs/query fields, repeated reads without audit writes, historical
+snapshot stability and payment updates. Postman Billing > Read invoice uses invoice_order_id
+and the existing login cookie. Issue an invoice first; a GET cannot issue one for you.

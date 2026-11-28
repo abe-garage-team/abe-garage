@@ -656,6 +656,40 @@
               }
             }
           ]
+        },
+        {
+          "name": "Read invoice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/{{invoice_order_id}}/invoice",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "{{invoice_order_id}}", "invoice"]
+            },
+            "description": "BE-041: active Manager/Admin session. Returns an already-issued invoice with current payment metadata; never creates one. Set invoice_order_id and issue the invoice first. No request body or query parameters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Read invoice succeeds', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.test('Returns the requested issued document', () => {",
+                  "    pm.expect(body.message).to.eql('Read issued invoice successful');",
+                  "    pm.expect(body.data.document_type).to.eql('invoice');",
+                  "    pm.expect(body.data.order_id).to.eql(Number(pm.variables.get('invoice_order_id')));",
+                  "    pm.expect(body.data).not.to.have.property('order_hash');",
+                  "    pm.expect(body.data).not.to.have.property('internal_notes');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
