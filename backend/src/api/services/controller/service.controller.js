@@ -8,7 +8,7 @@ export const createService = asyncHandler(async (req, res) => {
 
   const service = await serviceService.createService(
     { name, description, price, labor_hours, active },
-    req.employee.employee_id, // required for service_versions.created_by
+    req.user.employee_id, // required for service_versions.created_by
   );
 
   return respond(res, service, 'Create repair service successful', 201);
@@ -31,7 +31,7 @@ export const updateService = asyncHandler(async (req, res) => {
   const updated = await serviceService.updateService(
     service_id,
     { name, description, price, labor_hours, active },
-    req.employee.employee_id, // required for new service_versions.created_by
+    req.user.employee_id, // required for new service_versions.created_by
   );
 
   return respond(res, updated, 'Edit repair service successful', 200);
