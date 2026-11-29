@@ -1150,16 +1150,35 @@ test('Billing and public tracking MySQL/HTTP acceptance', async (t) => {
       ['second-admin@example.com', 'Second', 'Admin', '0911222233', 'unused-test-hash'],
     );
     const actor = { employee_id: staff.admin.id };
-    const results = await Promise.allSettled([
-      updateEmployeeService(staff.admin.id, { role_id: 2 }, actor, {}),
-      updateEmployeeService(extra.insertId, { role_id: 2 }, actor, {}),
-    ]);
-    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
-    const failed = results.find((r) => r.status === 'rejected');
-    assert.equal(failed.reason.statusCode, 409);
-    const [[admins]] = await db.execute(
-      'SELECT COUNT(*) AS n FROM employees WHERE role_id=3 AND active=1',
-    );
-    assert.equal(Number(admins.n), 1);
+    // Repeat each race: timing must not decide whether the loser gets a safe conflict.
+    const cases = [
+      [{ role_id: 2 }, { role_id: 2 }],
+      [{ active: false }, { active: false }],
+      [{ role_id: 2 }, { active: false }],
+    ];
+    for (const inputs of cases) {
+      for (let round = 0; round < 10; round += 1) {
+        await db.execute('UPDATE employees SET role_id=3, active=1 WHERE employee_id IN (?, ?)', [
+          staff.admin.id,
+          extra.insertId,
+        ]);
+        const results = await Promise.allSettled([
+          updateEmployeeService(staff.admin.id, inputs[0], actor, {}),
+          updateEmployeeService(extra.insertId, inputs[1], actor, {}),
+        ]);
+        assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+        const failed = results.find((r) => r.status === 'rejected');
+        assert.equal(
+          failed.reason.statusCode,
+          409,
+          `round ${round}: ${failed.reason.code}: ${failed.reason.message}`,
+        );
+        assert.equal(failed.reason.code, 'LAST_ADMIN');
+        const [[admins]] = await db.execute(
+          'SELECT COUNT(*) AS n FROM employees WHERE role_id=3 AND active=1',
+        );
+        assert.equal(Number(admins.n), 1);
+      }
+    }
   });
 });

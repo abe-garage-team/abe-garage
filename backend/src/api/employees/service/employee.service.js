@@ -116,10 +116,13 @@ const EDITABLE_FIELDS = ['first_name', 'last_name', 'email', 'phone', 'role_id',
 
 export async function updateEmployeeService(employeeId, input, actor, requestInfo) {
   return withTransaction(async (connection) => {
-    // Lock the Admin rows first (fixed order) whenever role or active may change, so two
-    // concurrent demotions cannot both pass the last-Admin check below.
+    // Serialize role/active changes on the permanent Admin role row before locking employees.
+    // The employee role index changes during demotion, so it is not a stable first lock.
     let admins = [];
     if (input.role_id !== undefined || input.active !== undefined) {
+      await connection.execute('SELECT role_id FROM roles WHERE role_id = ? FOR UPDATE', [
+        ROLES.ADMIN,
+      ]);
       [admins] = await connection.execute(
         'SELECT employee_id, active FROM employees WHERE role_id = ? ORDER BY employee_id FOR UPDATE',
         [ROLES.ADMIN],
