@@ -20,7 +20,7 @@ export const updateJobStatus = asyncHandler(async (req, res) => {
   const result = await technicianJobService.updateJobStatus(
     line_id,
     Number(line_status),
-    req.employee,
+    req.user, // { employee_id, role_id } — ownership checked in service
   );
 
   return respond(res, result, 'Update job line status successful', 200);
@@ -34,7 +34,7 @@ export const updateJobNote = asyncHandler(async (req, res) => {
   const result = await technicianJobService.updateJobNote(
     line_id,
     technician_note,
-    req.employee,
+    req.user, // { employee_id, role_id } — ownership checked in service
   );
 
   return respond(res, result, 'Add or edit technician work note successful', 200);
@@ -44,7 +44,7 @@ export const updateJobNote = asyncHandler(async (req, res) => {
 export const listMyJobs = asyncHandler(async (req, res) => {
   const { line_status, page, limit } = req.query;
 
-  const result = await technicianJobService.listMyJobs(req.employee.employee_id, {
+  const result = await technicianJobService.listMyJobs(req.user.employee_id, {
     line_status,
     page,
     limit,
