@@ -146,74 +146,94 @@ export async function listMyJobs(employeeId, { line_status, page = 1, limit = 10
 
 // Service to start or finish a technician job line (BE-037)
 export async function updateJobStatus(lineId, lineStatus, actor) {
-  const [lines] = await pool.execute(
-    `SELECT ol.line_id, ol.order_id, ol.line_status, ol.technician_id, o.status AS order_status
-     FROM order_lines ol
-     JOIN orders o ON o.order_id = ol.order_id
-     WHERE ol.line_id = ?`,
-    [lineId],
-  );
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
 
-  if (lines.length === 0) {
-    throw new AppError('Order line not found', 404);
-  }
-
-  const line = lines[0];
-
-  // Technicians can only update their own assigned lines
-  if (actor.role_id === ROLES.TECHNICIAN && actor.employee_id !== line.technician_id) {
-    throw new AppError('You are not assigned to this job line', 403);
-  }
-
-  // Order must be approved or in progress
-  if (![2, 3].includes(line.order_status)) {
-    throw new AppError('Job line cannot be updated — order is not active', 409);
-  }
-
-  // Only allow forward transitions: 0→1 or 1→2
-  const currentStatus = line.line_status;
-  if (lineStatus !== currentStatus + 1) {
-    throw new AppError(
-      `Invalid status transition: ${currentStatus} → ${lineStatus}. Only forward steps are allowed`,
-      409,
+    const [lines] = await conn.execute(
+      `SELECT ol.line_id, ol.order_id, ol.line_status, ol.technician_id, o.status AS order_status
+       FROM order_lines ol
+       JOIN orders o ON o.order_id = ol.order_id
+       WHERE ol.line_id = ?
+       FOR UPDATE`,
+      [lineId],
     );
+
+    if (lines.length === 0) {
+      throw new AppError('Order line not found', 404);
+    }
+
+    const line = lines[0];
+
+    // Technicians can only update their own assigned lines
+    if (actor.role_id === ROLES.TECHNICIAN && actor.employee_id !== line.technician_id) {
+      throw new AppError('You are not assigned to this job line', 403);
+    }
+
+    // Order must be approved or in progress
+    if (![2, 3].includes(line.order_status)) {
+      throw new AppError('Job line cannot be updated — order is not active', 409);
+    }
+
+    // Only allow forward transitions: 0→1 or 1→2
+    const currentStatus = line.line_status;
+    if (lineStatus !== currentStatus + 1) {
+      throw new AppError(
+        `Invalid status transition: ${currentStatus} → ${lineStatus}. Only forward steps are allowed`,
+        409,
+      );
+    }
+
+    const now = new Date();
+    const setStarted = lineStatus === 1 ? ', started_at = ?' : '';
+    const setDone = lineStatus === 2 ? ', done_at = ?' : '';
+    const extraParams = lineStatus === 1 || lineStatus === 2 ? [now] : [];
+
+    await conn.execute(
+      `UPDATE order_lines SET line_status = ? ${setStarted}${setDone} WHERE line_id = ?`,
+      [lineStatus, ...extraParams, lineId],
+    );
+
+    // Recompute parent order status based on all its lines
+    const [allLines] = await conn.execute(
+      'SELECT line_status FROM order_lines WHERE order_id = ?',
+      [line.order_id],
+    );
+
+    const allDone = allLines.every((l) => l.line_status === 2);
+    const anyStarted = allLines.some((l) => l.line_status >= 1);
+    const newOrderStatus = allDone ? 4 : anyStarted ? 3 : line.order_status;
+
+    if (newOrderStatus === 4) {
+      await conn.execute(
+        'UPDATE orders SET status = ?, completed_at = ? WHERE order_id = ?',
+        [newOrderStatus, now, line.order_id],
+      );
+    } else {
+      await conn.execute(
+        'UPDATE orders SET status = ?, completed_at = NULL WHERE order_id = ?',
+        [newOrderStatus, line.order_id],
+      );
+    }
+
+    const [updated] = await conn.execute(
+      'SELECT line_id, line_status, started_at, done_at, order_id FROM order_lines WHERE line_id = ?',
+      [lineId],
+    );
+
+    await conn.commit();
+
+    return {
+      ...updated[0],
+      order_status: newOrderStatus,
+      order_status_name: ORDER_STATUS_NAMES[newOrderStatus] ?? null,
+    };
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
   }
-
-  const now = new Date();
-  const setStarted = lineStatus === 1 ? ', started_at = ?' : '';
-  const setDone = lineStatus === 2 ? ', done_at = ?' : '';
-  const extraParams = lineStatus === 1 || lineStatus === 2 ? [now] : [];
-
-  await pool.execute(
-    `UPDATE order_lines SET line_status = ? ${setStarted}${setDone} WHERE line_id = ?`,
-    [lineStatus, ...extraParams, lineId],
-  );
-
-  // Recompute parent order status based on all its lines
-  const [allLines] = await pool.execute(
-    'SELECT line_status FROM order_lines WHERE order_id = ?',
-    [line.order_id],
-  );
-
-  const allDone = allLines.every((l) => l.line_status === 2);
-  const anyStarted = allLines.some((l) => l.line_status >= 1);
-  const newOrderStatus = allDone ? 4 : anyStarted ? 3 : line.order_status;
-
-  await pool.execute(
-    'UPDATE orders SET status = ? WHERE order_id = ?',
-    [newOrderStatus, line.order_id],
-  );
-
-  const [updated] = await pool.execute(
-    'SELECT line_id, line_status, started_at, done_at, order_id FROM order_lines WHERE line_id = ?',
-    [lineId],
-  );
-
-  return {
-    ...updated[0],
-    order_status: newOrderStatus,
-    order_status_name: ORDER_STATUS_NAMES[newOrderStatus] ?? null,
-  };
 }
 
 // Service to add or edit a technician work note on a job line (BE-038)
