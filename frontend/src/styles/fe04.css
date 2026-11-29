@@ -1,0 +1,305 @@
+.fe04-page h2 {
+  font-size: 1.35rem;
+}
+.fe-heading,
+.fe-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fe-heading {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.fe-heading .page-title {
+  margin-bottom: 0;
+}
+.fe-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.fe-two-col .ag-card + .ag-card {
+  margin-top: 0;
+}
+.fe-actions {
+  margin-bottom: 18px;
+}
+.fe-actions .muted {
+  font-size: 12px;
+}
+.fe-note {
+  white-space: pre-wrap;
+  border-left: 3px solid var(--ag-red);
+  padding-left: 16px;
+}
+.fe-money {
+  margin: 12px 0 0;
+}
+.fe-money > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 8px 0;
+}
+.fe-money dt {
+  font-weight: 400;
+}
+.fe-money dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fe-total {
+  border-top: 1px solid var(--ag-line);
+  color: var(--ag-navy);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.tracking-jobs {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+.tracking-jobs li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 16px;
+  border: 1px solid var(--ag-line);
+  margin-bottom: 10px;
+  break-inside: avoid;
+}
+.job-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--ag-s1-bg);
+  color: var(--ag-s1-fg);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+.job-progress-1 {
+  background: var(--ag-s3-bg);
+  color: var(--ag-s3-fg);
+}
+.job-progress-2 {
+  background: var(--ag-s4-bg);
+  color: var(--ag-s4-fg);
+}
+.tracking-search {
+  padding: 30px;
+  background: white;
+  border-bottom: 3px solid var(--ag-red);
+  box-shadow: var(--ag-shadow-card);
+}
+.tracking-search label {
+  display: block;
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--ag-navy);
+}
+.tracking-search p {
+  color: var(--ag-muted);
+  margin: 8px 0 16px;
+}
+.tracking-search-row {
+  display: flex;
+  gap: 12px;
+}
+.tracking-search-row input {
+  min-width: 0;
+}
+.tracking-search-row button {
+  flex-shrink: 0;
+}
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin: 28px 0;
+}
+.dashboard-card {
+  background: white;
+  padding: 28px 24px;
+  border-bottom: 3px solid var(--ag-red);
+  color: var(--ag-navy);
+  box-shadow: var(--ag-shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  text-decoration: none;
+}
+.dashboard-card:hover {
+  box-shadow: var(--ag-shadow-pop);
+  color: var(--ag-navy);
+}
+.dashboard-card > svg {
+  color: var(--ag-red);
+}
+.dashboard-card > strong {
+  font-size: 2.8rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-card small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ag-red);
+  margin-top: 10px;
+}
+.dashboard-revenue {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.dashboard-revenue > div:not(:first-child) {
+  border-left: 1px solid var(--ag-line);
+  padding-left: 24px;
+}
+.dashboard-revenue span,
+.dashboard-revenue strong,
+.dashboard-revenue small {
+  display: block;
+}
+.dashboard-revenue strong {
+  color: var(--ag-navy);
+  font-size: 1.7rem;
+  margin: 10px 0;
+}
+.dashboard-revenue small {
+  color: var(--ag-muted);
+}
+.cash-confirm {
+  padding: 22px;
+  margin-bottom: 24px;
+  background: var(--ag-s1-bg);
+  border-left: 3px solid var(--ag-s1-fg);
+}
+.cash-confirm h2 {
+  font-size: 1.3rem;
+}
+.cash-confirm .fe-actions {
+  margin-bottom: 0;
+}
+.invoice-empty {
+  padding: 32px 0;
+}
+.invoice-payment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  margin-top: 12px;
+}
+.invoice-payment.paid {
+  background: var(--ag-s4-bg);
+  color: var(--ag-s4-fg);
+}
+.invoice-payment.unpaid {
+  background: var(--ag-s1-bg);
+  color: var(--ag-s1-fg);
+}
+.invoice-receipt {
+  margin-top: 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ag-line);
+}
+@media (max-width: 1199px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .dashboard-revenue {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dashboard-revenue > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 650px) {
+  .fe-two-col,
+  .dashboard-revenue {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-cards {
+    gap: 12px;
+  }
+  .dashboard-card {
+    padding: 20px 14px;
+  }
+  .dashboard-card > strong {
+    font-size: 2.2rem;
+  }
+  .dashboard-revenue > div:not(:first-child) {
+    border-left: 0;
+    border-top: 1px solid var(--ag-line);
+    padding: 18px 0 0;
+  }
+  .tracking-search {
+    padding: 22px;
+  }
+  .tracking-search-row {
+    flex-direction: column;
+  }
+  .tracking-jobs li {
+    padding: 16px 10px;
+    gap: 12px;
+  }
+  .invoice-page .estimate-head {
+    flex-direction: column;
+  }
+  .invoice-page .estimate-meta {
+    text-align: left;
+  }
+  .invoice-page .estimate-parties {
+    grid-template-columns: 1fr;
+  }
+  .print-document {
+    padding: 24px 16px;
+  }
+}
+@media print {
+  .public-content {
+    background: white !important;
+    padding: 0 !important;
+  }
+  .tracking-page {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .tracking-page .ag-card {
+    box-shadow: none;
+    padding: 18px 0;
+    border-bottom: 1px solid #bbb;
+  }
+  .tracking-page .fe-two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tracking-page .alert {
+    display: none;
+  }
+  .invoice-page .estimate-meta {
+    text-align: right;
+  }
+  .invoice-page .estimate-head {
+    flex-direction: row;
+  }
+  .invoice-page .estimate-parties {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.missing-page {
+  padding: 48px;
+  border-top: 4px solid #e51919;
+}
+.missing-page > svg {
+  color: #e51919;
+  margin-bottom: 20px;
+}

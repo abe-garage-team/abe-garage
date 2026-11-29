@@ -41,7 +41,7 @@ export async function updateService(serviceId, data) {
 }
 
 // Fetch public services and pricing for marketing site (no auth required)
-export async function fetchPublicServices({ search = '', page = 1, limit = 10 } = {}) {
+export async function fetchPublicServices({ search = '', page = 1, limit = 10, signal } = {}) {
   const params = new URLSearchParams();
   if (search && search.trim()) {
     params.set('search', search.trim());
@@ -56,6 +56,7 @@ export async function fetchPublicServices({ search = '', page = 1, limit = 10 } 
   const query = params.toString() ? `?${params.toString()}` : '';
   const response = await apiRequest(`/public/services${query}`, {
     authenticated: false,
+    signal,
   });
   return response.data;
 }

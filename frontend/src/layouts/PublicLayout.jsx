@@ -11,7 +11,9 @@ export default function PublicLayout() {
   return (
     <>
       <Header />
-      <main className="public-content">
+      <main
+        className={`public-content ${['/', '/about', '/services', '/contact'].includes(pathname) ? 'marketing-content' : ''}`}
+      >
         <Outlet />
       </main>
       <Footer />

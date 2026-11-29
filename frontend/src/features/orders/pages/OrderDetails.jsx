@@ -116,6 +116,11 @@ export default function OrderDetails() {
               Print estimate
             </Link>
           )}
+          {canManage && order.status === ORDER_STATUS.COMPLETED && (
+            <Link to={`/admin/order/${order.order_id}/invoice`} className="btn btn-brand">
+              Invoice & payment
+            </Link>
+          )}
           {canManage && canEditOrder(order) && !editing && (
             <button
               type="button"
