@@ -14,7 +14,7 @@ const ORDER_STATUS_NAMES = {
 export async function assignTechnician(lineId, technicianId) {
   // Verify the order line exists and fetch its parent order status
   const [lines] = await pool.execute(
-    `SELECT ol.line_id, ol.order_id, o.order_status
+    `SELECT ol.line_id, ol.order_id, o.status AS order_status
      FROM order_lines ol
      JOIN orders o ON o.order_id = ol.order_id
      WHERE ol.line_id = ?`,
@@ -80,7 +80,7 @@ export async function listMyJobs(employeeId, { line_status, page = 1, limit = 10
 
   const conditions = [
     'ol.technician_id = ?',
-    'o.order_status IN (2, 3, 4)',
+    'o.status IN (2, 3, 4)',
   ];
   const params = [employeeId];
 
@@ -104,14 +104,14 @@ export async function listMyJobs(employeeId, { line_status, page = 1, limit = 10
     `SELECT
        ol.line_id,
        ol.order_id,
-       ol.service_id,
-       ol.line_price,
+       ol.service_version_id,
+       ol.agreed_price AS line_price,
        ol.line_status,
        ol.started_at,
        ol.done_at,
        ol.technician_note,
-       o.order_status,
-       s.name AS service_name,
+       o.status AS order_status,
+       sv.name AS service_name,
        c.customer_id,
        CONCAT(c.first_name, ' ', c.last_name) AS customer_name,
        v.vehicle_id,
@@ -121,9 +121,9 @@ export async function listMyJobs(employeeId, { line_status, page = 1, limit = 10
        v.plate
      FROM order_lines ol
      JOIN orders o ON o.order_id = ol.order_id
-     JOIN services s ON s.service_id = ol.service_id
+     JOIN service_versions sv ON sv.service_version_id = ol.service_version_id
      JOIN vehicles v ON v.vehicle_id = o.vehicle_id
-     JOIN customers c ON c.customer_id = o.customer_id
+     JOIN customers c ON c.customer_id = v.customer_id
      ${where}
      ORDER BY o.created_at DESC, ol.order_id DESC, ol.line_id DESC
      LIMIT ? OFFSET ?`,
@@ -147,7 +147,7 @@ export async function listMyJobs(employeeId, { line_status, page = 1, limit = 10
 // Service to start or finish a technician job line (BE-037)
 export async function updateJobStatus(lineId, lineStatus, actor) {
   const [lines] = await pool.execute(
-    `SELECT ol.line_id, ol.order_id, ol.line_status, ol.technician_id, o.order_status
+    `SELECT ol.line_id, ol.order_id, ol.line_status, ol.technician_id, o.status AS order_status
      FROM order_lines ol
      JOIN orders o ON o.order_id = ol.order_id
      WHERE ol.line_id = ?`,
@@ -182,7 +182,7 @@ export async function updateJobStatus(lineId, lineStatus, actor) {
   const now = new Date();
   const setStarted = lineStatus === 1 ? ', started_at = ?' : '';
   const setDone = lineStatus === 2 ? ', done_at = ?' : '';
-  const extraParams = lineStatus === 1 ? [now] : lineStatus === 2 ? [now] : [];
+  const extraParams = lineStatus === 1 || lineStatus === 2 ? [now] : [];
 
   await pool.execute(
     `UPDATE order_lines SET line_status = ? ${setStarted}${setDone} WHERE line_id = ?`,
@@ -200,7 +200,7 @@ export async function updateJobStatus(lineId, lineStatus, actor) {
   const newOrderStatus = allDone ? 4 : anyStarted ? 3 : line.order_status;
 
   await pool.execute(
-    'UPDATE orders SET order_status = ? WHERE order_id = ?',
+    'UPDATE orders SET status = ? WHERE order_id = ?',
     [newOrderStatus, line.order_id],
   );
 
@@ -219,7 +219,7 @@ export async function updateJobStatus(lineId, lineStatus, actor) {
 // Service to add or edit a technician work note on a job line (BE-038)
 export async function updateJobNote(lineId, technicianNote, actor) {
   const [lines] = await pool.execute(
-    `SELECT ol.line_id, ol.order_id, ol.technician_id, o.order_status
+    `SELECT ol.line_id, ol.order_id, ol.technician_id, o.status AS order_status
      FROM order_lines ol
      JOIN orders o ON o.order_id = ol.order_id
      WHERE ol.line_id = ?`,
