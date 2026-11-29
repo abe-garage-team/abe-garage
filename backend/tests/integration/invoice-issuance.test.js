@@ -78,6 +78,22 @@ test('Billing and public tracking MySQL/HTTP acceptance', async (t) => {
     'INSERT INTO garage_settings (settings_id, name, address, phone, email, vat_rate, currency) VALUES (1, ?, ?, ?, ?, ?, ?)',
     ['Test Garage', 'Addis', '0110000000', 'garage@example.com', '99.00', 'ETB'],
   );
+  const { getDashboardService } =
+    await import('../../src/api/dashboard/service/dashboard.service.js');
+  await t.test(
+    'BE-046 empty database returns zero counters and decimal money strings',
+    async () => {
+      const result = await getDashboardService(new Date('2026-10-25T12:00:00Z'));
+      assert.deepEqual(result.counters, {
+        awaiting_approval: 0,
+        in_progress: 0,
+        completed_today: 0,
+        unpaid: 0,
+      });
+      assert.equal(result.money.paid_this_week, '0.00');
+      assert.equal(result.money.paid_this_month, '0.00');
+    },
+  );
   const [c] = await db.execute(
     'INSERT INTO customers (first_name,last_name,email,phone) VALUES (?,?,?,?)',
     ['Sara', 'Tesfaye', 'sara@example.com', '0912345678'],
@@ -792,4 +808,115 @@ test('Billing and public tracking MySQL/HTTP acceptance', async (t) => {
     assert.deepEqual(results.map((r) => r.status).sort(), [200, 429]);
     assert.equal(getFakeSentMessages().length, 1);
   });
+  await t.test(
+    'BE-046 permits office sessions and rejects unauthorized callers/query input',
+    async () => {
+      for (const [who, status] of [
+        [null, 401],
+        ['revoked', 401],
+        ['expired', 401],
+        ['inactive', 403],
+        ['technician', 403],
+        ['manager', 200],
+        ['admin', 200],
+      ]) {
+        const headers = {};
+        if (who) headers.Cookie = staff[who].cookie;
+        const result = await fetch(base + '/api/dashboard', { headers });
+        assert.equal(result.status, status);
+        const body = await result.json();
+        if (status === 200) {
+          assert.equal(body.message, 'Read operational dashboard successful');
+          assert.equal(result.headers.get('cache-control'), 'no-store');
+        }
+      }
+      const invalid = await fetch(base + '/api/dashboard?date=2020-01-01', {
+        headers: { Cookie: staff.manager.cookie },
+      });
+      assert.equal(invalid.status, 400);
+    },
+  );
+  await t.test(
+    'BE-046 uses local boundaries, payment dates, stored totals and one declared currency',
+    async () => {
+      const clock = new Date('2026-10-25T12:00:00Z');
+      const before = await getDashboardService(clock);
+      // Existing payments were made in November, so the October fixture starts at zero.
+      assert.equal(before.money.paid_this_week, '0.00');
+      assert.equal(before.money.paid_this_month, '0.00');
+      async function historicalPayment(paidAt, currency = 'ETB') {
+        const [created] = await db.execute(
+          "INSERT INTO orders (vehicle_id,created_by,status,order_hash,vat_rate,currency,estimated_ready_date,created_at) VALUES (?,?,1,?,'5.00',?,'2026-09-02 12:00:00','2026-09-01 00:00:00')",
+          [v.insertId, staff.admin.id, randomBytes(32).toString('hex'), currency],
+        );
+        const orderId = created.insertId;
+        await db.execute(
+          'INSERT INTO order_lines (order_id,service_version_id,agreed_price) VALUES (?,?,?)',
+          [orderId, sv.insertId, '0.10'],
+        );
+        await db.execute('UPDATE orders SET status=2 WHERE order_id=?', [orderId]);
+        await db.execute(
+          "UPDATE order_lines SET technician_id=?,line_status=1,started_at='2026-09-01 12:00:00' WHERE order_id=?",
+          [staff.technician.id, orderId],
+        );
+        await db.execute(
+          "UPDATE order_lines SET line_status=2,done_at='2026-09-02 12:00:00' WHERE order_id=?",
+          [orderId],
+        );
+        await db.execute(
+          "UPDATE orders SET status=4,completed_at='2026-09-02 12:00:00' WHERE order_id=?",
+          [orderId],
+        );
+        const [inserted] = await db.execute(
+          `INSERT INTO invoices (order_id,invoice_number,issued_by,issued_at,garage_name,garage_address,garage_phone,garage_email,
+          customer_first_name,customer_last_name,customer_email,customer_phone,vehicle_year,vehicle_make,vehicle_model,vehicle_type,vehicle_mileage,vehicle_plate,vehicle_vin,vehicle_color)
+         SELECT ?,?,?,'2026-09-02 12:00:00',garage_name,garage_address,garage_phone,garage_email,
+          customer_first_name,customer_last_name,customer_email,customer_phone,vehicle_year,vehicle_make,vehicle_model,vehicle_type,vehicle_mileage,vehicle_plate,vehicle_vin,vehicle_color
+         FROM invoices WHERE order_id=?`,
+          [orderId, 'INV-' + String(orderId).padStart(6, '0'), staff.admin.id, id],
+        );
+        await db.execute(
+          'INSERT INTO cash_payments (invoice_id,received_by,paid_at) VALUES (?,?,?)',
+          [inserted.insertId, staff.manager.id, paidAt],
+        );
+      }
+      for (const at of [
+        '2026-09-30 20:59:59.999999',
+        '2026-09-30 21:00:00',
+        '2026-10-18 21:00:00',
+        '2026-10-25 21:00:00',
+        '2026-10-31 21:00:00',
+      ])
+        await historicalPayment(at);
+      await historicalPayment('2026-10-18 21:00:00', 'USD');
+      const start = await order();
+      const end = await order();
+      await db.execute("UPDATE orders SET completed_at='2026-10-24 21:00:00' WHERE order_id=?", [
+        start,
+      ]);
+      await db.execute("UPDATE orders SET completed_at='2026-10-25 21:00:00' WHERE order_id=?", [
+        end,
+      ]);
+      const awaiting = await order({ completed: false });
+      const progress = await order({ completed: false });
+      await db.execute('UPDATE orders SET status=3 WHERE order_id=?', [progress]);
+      const result = await getDashboardService(clock);
+      assert.deepEqual(result.counters, {
+        awaiting_approval: before.counters.awaiting_approval + 1,
+        in_progress: before.counters.in_progress + 1,
+        completed_today: before.counters.completed_today + 1,
+        unpaid: before.counters.unpaid + 2,
+      });
+      assert.equal(result.money.currency, 'ETB');
+      assert.equal(result.money.week_start, '2026-10-18T21:00:00Z');
+      assert.equal(result.money.month_start, '2026-09-30T21:00:00Z');
+      assert.equal(result.money.paid_this_week, '0.11');
+      assert.equal(result.money.paid_this_month, '0.33');
+      const [[auditBefore]] = await db.execute('SELECT COUNT(*) AS n FROM order_history');
+      assert.deepEqual(await getDashboardService(clock), result);
+      const [[auditAfter]] = await db.execute('SELECT COUNT(*) AS n FROM order_history');
+      assert.deepEqual(auditAfter, auditBefore);
+      assert.ok(awaiting > 0);
+    },
+  );
 });
