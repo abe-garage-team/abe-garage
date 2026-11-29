@@ -1,12 +1,11 @@
 import { Router } from 'express';
+import { validationHandler } from '../../../middleware/validation-handler.js';
+import { publicServicesValidation } from '../validations/service.validation.js';
+import { listPublicServices } from '../controller/service.controller.js';
 
 const router = Router();
 
-// Mounted at /api/public/services.
-// Planned endpoints (add handlers when implementing each task):
-// BE-028  GET   /
-
-// Import your controllers and validation here when the feature is ready.
-// Write local paths only; do not repeat /api or the resource prefix.
+// BE-028: List active services for the public marketing site (no auth required)
+router.get('/', publicServicesValidation, validationHandler, listPublicServices);
 
 export default router;
