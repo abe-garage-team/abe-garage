@@ -1,0 +1,3878 @@
+{
+  "info": {
+    "name": "Abe Garage acceptance cases",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Fixture-driven manual cases generated from contracts. Do not run all folders blindly: successful mutations change local fixture state, wrong-role cases require a role switch, and pending endpoints intentionally fail. Use a disposable local database. Never export real cookies/tokens."
+  },
+  "variable": [
+    {
+      "key": "order_id",
+      "value": "1"
+    },
+    {
+      "key": "vehicle_id",
+      "value": "1"
+    },
+    {
+      "key": "customer_id",
+      "value": "1"
+    },
+    {
+      "key": "service_id",
+      "value": "1"
+    },
+    {
+      "key": "employee_id",
+      "value": "1"
+    },
+    {
+      "key": "line_id",
+      "value": "1"
+    },
+    {
+      "key": "order_hash",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "key": "reset_token",
+      "value": "paste-local-test-token"
+    },
+    {
+      "key": "estimated_ready_date",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.variables.set('estimated_ready_date', new Date(Date.now()+86400000).toISOString());"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "BE-004 POST /api/auth/login",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-004b POST /api/auth/logout",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/logout"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-005 POST /api/auth/forgot-password",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"abebe@abegarage.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-006 POST /api/auth/reset-password",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/reset-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{reset_token}}\",\n  \"new_password\": \"NewStrongPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-007 PATCH /api/auth/password",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"StrongPassword123!\",\n  \"new_password\": \"AnotherStrongPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"StrongPassword123!\",\n  \"new_password\": \"AnotherStrongPassword123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-008 GET /api/profile",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/profile"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/profile",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-009 POST /api/employees",
+      "item": [
+        {
+          "name": "Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Abebe\",\n  \"last_name\": \"Kebede\",\n  \"email\": \"abebe@abegarage.com\",\n  \"phone\": \"0911234567\",\n  \"password\": \"StrongPassword123!\",\n  \"role_id\": {{role_id}},\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Abebe\",\n  \"last_name\": \"Kebede\",\n  \"email\": \"abebe@abegarage.com\",\n  \"phone\": \"0911234567\",\n  \"password\": \"StrongPassword123!\",\n  \"role_id\": {{role_id}},\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Abebe\",\n  \"last_name\": \"Kebede\",\n  \"email\": \"abebe@abegarage.com\",\n  \"phone\": \"0911234567\",\n  \"password\": \"StrongPassword123!\",\n  \"role_id\": {{role_id}},\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-010 GET /api/employees",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/employees"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/employees",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-011 GET /api/employees/:employee_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/employees/{{employee_id}}"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/employees/{{employee_id}}",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/employees/{{employee_id}}"
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-012 PATCH /api/employees/:employee_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees/{{employee_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0911000000\",\n  \"role_id\": {{role_id}},\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees/{{employee_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0911000000\",\n  \"role_id\": {{role_id}},\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employees/{{employee_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0911000000\",\n  \"role_id\": {{role_id}},\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-013 GET /api/roles",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/roles"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/roles",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/roles"
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-014 GET /api/settings",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/settings"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/settings",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/settings"
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-015 PATCH /api/settings",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Abe Garage\",\n  \"phone\": \"0111234567\",\n  \"vat_rate\": \"15.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Abe Garage\",\n  \"phone\": \"0111234567\",\n  \"vat_rate\": \"15.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Abe Garage\",\n  \"phone\": \"0111234567\",\n  \"vat_rate\": \"15.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-016 POST /api/customers",
+      "item": [
+        {
+          "name": "Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Sara\",\n  \"last_name\": \"Tesfaye\",\n  \"email\": \"sara@example.com\",\n  \"phone\": \"0912345678\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Sara\",\n  \"last_name\": \"Tesfaye\",\n  \"email\": \"sara@example.com\",\n  \"phone\": \"0912345678\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Sara\",\n  \"last_name\": \"Tesfaye\",\n  \"email\": \"sara@example.com\",\n  \"phone\": \"0912345678\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-017 GET /api/customers",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/customers"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/customers",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-018 GET /api/customers/:customer_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/customers/{{customer_id}}"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/customers/{{customer_id}}",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-019 PATCH /api/customers/:customer_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/customers/{{customer_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0912000000\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/customers/{{customer_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0912000000\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/customers/{{customer_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0912000000\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-020 POST /api/vehicles",
+      "item": [
+        {
+          "name": "Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/vehicles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"year\": 2020,\n  \"make\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"type\": \"Sedan\",\n  \"mileage\": 65000,\n  \"plate\": \"AA-12345\",\n  \"vin\": \"JTDBR32E720123456\",\n  \"color\": \"White\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/vehicles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"year\": 2020,\n  \"make\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"type\": \"Sedan\",\n  \"mileage\": 65000,\n  \"plate\": \"AA-12345\",\n  \"vin\": \"JTDBR32E720123456\",\n  \"color\": \"White\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/vehicles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"year\": 2020,\n  \"make\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"type\": \"Sedan\",\n  \"mileage\": 65000,\n  \"plate\": \"AA-12345\",\n  \"vin\": \"JTDBR32E720123456\",\n  \"color\": \"White\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-021 GET /api/customers/:customer_id/vehicles",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/customers/{{customer_id}}/vehicles"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/customers/{{customer_id}}/vehicles",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-022 GET /api/vehicles/:vehicle_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/vehicles/{{vehicle_id}}"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/vehicles/{{vehicle_id}}",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-023 PATCH /api/vehicles/:vehicle_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/vehicles/{{vehicle_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mileage\": 66500,\n  \"color\": \"Silver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/vehicles/{{vehicle_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mileage\": 66500,\n  \"color\": \"Silver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/vehicles/{{vehicle_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mileage\": 66500,\n  \"color\": \"Silver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-024 GET /api/vehicles/:vehicle_id/orders",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/vehicles/{{vehicle_id}}/orders"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/vehicles/{{vehicle_id}}/orders",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-025 POST /api/services",
+      "item": [
+        {
+          "name": "Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/services",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Oil change\",\n  \"description\": \"Replace engine oil and filter\",\n  \"price\": \"50.00\",\n  \"labor_hours\": \"0.50\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. BLOCKED: endpoint not implemented.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/services",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Oil change\",\n  \"description\": \"Replace engine oil and filter\",\n  \"price\": \"50.00\",\n  \"labor_hours\": \"0.50\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/services",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Oil change\",\n  \"description\": \"Replace engine oil and filter\",\n  \"price\": \"50.00\",\n  \"labor_hours\": \"0.50\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-026 GET /api/services",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/services"
+          },
+          "description": "Use the documented fixture prerequisites. BLOCKED: endpoint not implemented.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/services",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-027 PATCH /api/services/:service_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/services/{{service_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"55.00\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. BLOCKED: endpoint not implemented.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/services/{{service_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"55.00\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/services/{{service_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"55.00\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-028 GET /api/public/services",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/public/services"
+          },
+          "description": "Use the documented fixture prerequisites. BLOCKED: endpoint not implemented.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-029 POST /api/orders",
+      "item": [
+        {
+          "name": "Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"vehicle_id\": {{vehicle_id}},\n  \"lines\": [\n    {\n      \"service_id\": {{service_id}}\n    },\n    {\n      \"service_id\": {{service_id}}\n    }\n  ],\n  \"estimated_ready_date\": \"{{estimated_ready_date}}\",\n  \"notes_for_customer\": \"Please call before collection.\",\n  \"internal_notes\": \"Check previous repair record.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"vehicle_id\": {{vehicle_id}},\n  \"lines\": [\n    {\n      \"service_id\": {{service_id}}\n    },\n    {\n      \"service_id\": {{service_id}}\n    }\n  ],\n  \"estimated_ready_date\": \"{{estimated_ready_date}}\",\n  \"notes_for_customer\": \"Please call before collection.\",\n  \"internal_notes\": \"Check previous repair record.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"vehicle_id\": {{vehicle_id}},\n  \"lines\": [\n    {\n      \"service_id\": {{service_id}}\n    },\n    {\n      \"service_id\": {{service_id}}\n    }\n  ],\n  \"estimated_ready_date\": \"{{estimated_ready_date}}\",\n  \"notes_for_customer\": \"Please call before collection.\",\n  \"internal_notes\": \"Check previous repair record.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-030 GET /api/orders",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-031 GET /api/orders/:order_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-032 PATCH /api/orders/:order_id",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"service_id\": {{service_id}},\n      \"line_price\": \"50.00\"\n    },\n    {\n      \"service_id\": {{service_id}},\n      \"line_price\": \"180.00\"\n    }\n  ],\n  \"estimated_ready_date\": \"{{estimated_ready_date}}\",\n  \"notes_for_customer\": \"Ready tomorrow.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"service_id\": {{service_id}},\n      \"line_price\": \"50.00\"\n    },\n    {\n      \"service_id\": {{service_id}},\n      \"line_price\": \"180.00\"\n    }\n  ],\n  \"estimated_ready_date\": \"{{estimated_ready_date}}\",\n  \"notes_for_customer\": \"Ready tomorrow.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"service_id\": {{service_id}},\n      \"line_price\": \"50.00\"\n    },\n    {\n      \"service_id\": {{service_id}},\n      \"line_price\": \"180.00\"\n    }\n  ],\n  \"estimated_ready_date\": \"{{estimated_ready_date}}\",\n  \"notes_for_customer\": \"Ready tomorrow.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-033 PATCH /api/orders/:order_id/approval",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/approval",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"approval_method\": \"phone\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/approval",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"approval_method\": \"phone\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/approval",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"approval_method\": \"phone\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-034 POST /api/orders/:order_id/lines",
+      "item": [
+        {
+          "name": "Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/lines",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_id\": {{service_id}},\n  \"line_price\": \"90.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/lines",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_id\": {{service_id}},\n  \"line_price\": \"90.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/lines",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_id\": {{service_id}},\n  \"line_price\": \"90.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-035 PATCH /api/order-lines/:line_id/technician",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/order-lines/{{line_id}}/technician",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technician_id\": {{technician_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. BLOCKED: endpoint not implemented.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/order-lines/{{line_id}}/technician",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technician_id\": {{technician_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/order-lines/{{line_id}}/technician",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technician_id\": {{technician_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-036 GET /api/my-jobs",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/my-jobs"
+          },
+          "description": "Use the documented fixture prerequisites. BLOCKED: endpoint not implemented.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/my-jobs",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-037 PATCH /api/order-lines/:line_id/status",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/order-lines/{{line_id}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"line_status\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. BLOCKED: endpoint not implemented.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/order-lines/{{line_id}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"line_status\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-038 PATCH /api/order-lines/:line_id/note",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/order-lines/{{line_id}}/note",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technician_note\": \"Inspected pads; replaced worn components.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. BLOCKED: endpoint not implemented.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/order-lines/{{line_id}}/note",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technician_note\": \"Inspected pads; replaced worn components.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-039 GET /api/orders/:order_id/estimate",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/estimate"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/estimate",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/estimate"
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-040 POST /api/orders/:order_id/invoice",
+      "item": [
+        {
+          "name": "Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/invoice"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/invoice",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/invoice"
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-041 GET /api/orders/:order_id/invoice",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/invoice"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/invoice",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/invoice"
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-042 PATCH /api/orders/:order_id/payment",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/payment",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paid\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/payment",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paid\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/payment",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paid\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-044 GET /api/public/orders/:order_hash",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/public/orders/{{order_hash}}"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/public/orders/{{order_hash}}",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown private link (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/public/orders/0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Unknown link rejected', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-045 POST /api/orders/:order_id/resend-email",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/resend-email"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/resend-email",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/resend-email"
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-046 GET /api/dashboard",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/dashboard"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No session (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/dashboard",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "description": "Run without a session cookie. Cookie jar disabled for this negative request.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing session rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong role (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/dashboard"
+          },
+          "description": "MANUAL: log in as a role prohibited by this task before running. Restore your office login afterward.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Wrong role rejected', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-047 POST /api/install",
+      "item": [
+        {
+          "name": "Success (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/install"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BE-048 GET /api/health",
+      "item": [
+        {
+          "name": "Success (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{frontend_origin}}"
+              }
+            ],
+            "url": "{{base_url}}/health"
+          },
+          "description": "Use the documented fixture prerequisites. Registered endpoint.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected success', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('Shared response envelope', () => { const body=pm.response.json(); pm.expect(body).to.have.property('status'); pm.expect(body).to.have.property('message'); pm.expect(body).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

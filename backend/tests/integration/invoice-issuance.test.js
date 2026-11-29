@@ -919,4 +919,266 @@ test('Billing and public tracking MySQL/HTTP acceptance', async (t) => {
       assert.ok(awaiting > 0);
     },
   );
+  async function request(method, path, body, cookie = staff.manager.cookie) {
+    const headers = { Origin: new URL(env.frontendUrl).origin };
+    if (cookie) headers.Cookie = cookie;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const response = await fetch(base + '/api' + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return {
+      status: response.status,
+      body: await response.json(),
+      cookie: response.headers.get('set-cookie')?.split(';')[0],
+    };
+  }
+  await t.test(
+    'BE-049 customer to vehicle to estimate and decline workflow uses real endpoints',
+    async () => {
+      const customer = {
+        first_name: 'Acceptance',
+        last_name: 'Fixture',
+        email: 'workflow@example.com',
+        phone: '0911999988',
+      };
+      const created = await request('POST', '/customers', customer);
+      assert.equal(created.status, 201, JSON.stringify(created.body));
+      const customerId = created.body.data.customer_id;
+      assert.equal((await request('POST', '/customers', customer)).status, 409);
+      assert.equal(
+        (await request('POST', '/customers', { ...customer, email: 'other@example.com' })).status,
+        409,
+      );
+      const vehicle = {
+        customer_id: customerId,
+        year: 2020,
+        make: 'Toyota',
+        model: 'Corolla',
+        type: 'Sedan',
+        mileage: 100,
+        plate: 'ACCEPT-049',
+        vin: null,
+        color: 'White',
+      };
+      const added = await request('POST', '/vehicles', vehicle);
+      assert.equal(added.status, 201, JSON.stringify(added.body));
+      const vehicleId = added.body.data.vehicle_id;
+      assert.equal((await request('POST', '/vehicles', vehicle)).status, 409);
+      const input = {
+        customer_id: customerId,
+        vehicle_id: vehicleId,
+        lines: [{ service_id: s.insertId }],
+        estimated_ready_date: new Date(Date.now() + 86400000).toISOString(),
+      };
+      const mismatch = await request('POST', '/orders', { ...input, customer_id: c.insertId });
+      assert.equal(mismatch.status, 409);
+      const invalid = await request('POST', '/orders', { ...input, unexpected: true });
+      assert.equal(invalid.status, 400);
+      const result = await request('POST', '/orders', input);
+      assert.equal(result.status, 201, JSON.stringify(result.body));
+      const orderId = result.body.data.order_id;
+      assert.equal((await request('GET', '/orders/' + orderId + '/estimate')).status, 200);
+      const declined = await request('PATCH', '/orders/' + orderId + '/approval', {
+        decision: 'declined',
+        approval_method: 'phone',
+      });
+      assert.equal(declined.status, 200);
+      assert.equal(declined.body.data.status, 5);
+      assert.equal((await post(orderId)).status, 409);
+      assert.equal((await pay(orderId)).status, 409);
+      const [[stored]] = await db.execute('SELECT order_hash FROM orders WHERE order_id=?', [
+        orderId,
+      ]);
+      assert.equal((await lookup(stored.order_hash)).body.data.status, 5);
+    },
+  );
+  await t.test(
+    'BE-049 password reset is generic, single-use under race, and revokes old sessions',
+    async () => {
+      const { hashPassword } = await import('../../src/shared/auth/passwords.js');
+      const password = 'AcceptancePassword123!';
+      const nextPassword = 'ChangedAcceptance123!';
+      const [created] = await db.execute(
+        'INSERT INTO employees (email,first_name,last_name,phone,password_hash,role_id) VALUES (?,?,?,?,?,2)',
+        [
+          'acceptance@example.com',
+          'Acceptance',
+          'Auth',
+          '0911888899',
+          await hashPassword(password),
+        ],
+      );
+      const login = await request(
+        'POST',
+        '/auth/login',
+        { email: 'acceptance@example.com', password },
+        null,
+      );
+      assert.equal(login.status, 200);
+      assert.ok(login.cookie);
+      clearFakeSentMessages();
+      const eligible = await request(
+        'POST',
+        '/auth/forgot-password',
+        { email: 'acceptance@example.com' },
+        null,
+      );
+      const unknown = await request(
+        'POST',
+        '/auth/forgot-password',
+        { email: 'nobody@example.com' },
+        null,
+      );
+      const inactive = await request(
+        'POST',
+        '/auth/forgot-password',
+        { email: 'inactive@example.com' },
+        null,
+      );
+      assert.equal(eligible.status, 200);
+      assert.deepEqual(unknown.body, eligible.body);
+      assert.deepEqual(inactive.body, eligible.body);
+      const [mail] = getFakeSentMessages();
+      assert.ok(mail);
+      const resetUrl = mail.text
+        .split(String.fromCharCode(10))
+        .find((line) => line.startsWith('https://'));
+      const token = new URL(resetUrl).searchParams.get('token');
+      assert.ok(token);
+      const results = await Promise.all([
+        request('POST', '/auth/reset-password', { token, new_password: nextPassword }, null),
+        request('POST', '/auth/reset-password', { token, new_password: nextPassword }, null),
+      ]);
+      assert.deepEqual(results.map((r) => r.status).sort(), [200, 400]);
+      assert.equal((await request('GET', '/profile', undefined, login.cookie)).status, 401);
+      const again = await request(
+        'POST',
+        '/auth/login',
+        { email: 'acceptance@example.com', password: nextPassword },
+        null,
+      );
+      assert.equal(again.status, 200);
+      assert.equal(
+        (
+          await request(
+            'PATCH',
+            '/auth/password',
+            { current_password: nextPassword, new_password: password },
+            again.cookie,
+          )
+        ).status,
+        200,
+      );
+      assert.equal((await request('GET', '/profile', undefined, again.cookie)).status, 401);
+      const [[tokens]] = await db.execute(
+        'SELECT COUNT(*) AS n FROM password_reset_tokens WHERE employee_id=? AND used_at IS NULL',
+        [created.insertId],
+      );
+      assert.equal(Number(tokens.n), 0);
+    },
+  );
+  await t.test(
+    'BE-049 1000-order list benchmark returns consistent pagination under two seconds',
+    async (t) => {
+      // Raw SQL prepares fixture volume only; the benchmark uses the real HTTP list endpoint.
+      for (let batch = 0; batch < 10; batch++) {
+        const values = [];
+        const rows = [];
+        for (let i = 0; i < 100; i++) {
+          rows.push("(?,?,1,?,'5.00','ETB',DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 1 DAY))");
+          values.push(v.insertId, staff.admin.id, randomBytes(32).toString('hex'));
+        }
+        await db.execute(
+          'INSERT INTO orders (vehicle_id,created_by,status,order_hash,vat_rate,currency,estimated_ready_date) VALUES ' +
+            rows.join(','),
+          values,
+        );
+      }
+      const [[count]] = await db.execute('SELECT COUNT(*) AS n FROM orders');
+      await request('GET', '/orders?page=1&limit=100'); // warm up connection/query planning
+      const samples = [];
+      for (let i = 0; i < 3; i++) {
+        const start = Date.now();
+        const result = await request('GET', '/orders?page=1&limit=100');
+        samples.push(Date.now() - start);
+        assert.equal(result.status, 200, JSON.stringify(result.body));
+        assert.equal(result.body.data.orders.length, 100);
+        assert.equal(result.body.data.pagination.total, Number(count.n));
+        assert.equal(result.body.data.pagination.total_pages, Math.ceil(Number(count.n) / 100));
+      }
+      t.diagnostic('HTTP list timings (ms): ' + samples.join(', '));
+      assert.ok(Math.max(...samples) < 2000, 'List endpoint exceeded the 2000ms acceptance target');
+      const second = await request('GET', '/orders?page=2&limit=100');
+      const first = await request('GET', '/orders?page=1&limit=100');
+      const ids = new Set(first.body.data.orders.map((o) => o.order_id));
+      assert.equal(
+        second.body.data.orders.some((o) => ids.has(o.order_id)),
+        false,
+      );
+    },
+  );
+  await t.test('BE-049 thrown async route errors retain the safe central envelope', async () => {
+    const { default: router } = await import('../../src/api/setup/routes/setup.route.js');
+    const { asyncHandler } = await import('../../src/utils/async-handler.js');
+    router.get(
+      '/__acceptance-async-error',
+      asyncHandler(async () => {
+        throw new Error('SYNTHETIC_PRIVATE_ERROR');
+      }),
+    );
+    const layer = router.stack[router.stack.length - 1];
+    try {
+      const result = await request('GET', '/__acceptance-async-error');
+      assert.equal(result.status, 500);
+      assert.deepEqual(result.body, {
+        status: 'error',
+        message: 'Something went wrong',
+        data: null,
+        code: 'INTERNAL_ERROR',
+      });
+    } finally {
+      router.stack.splice(router.stack.indexOf(layer), 1);
+    }
+  });
+  await t.test('BE-049 concurrent last-Admin demotions preserve an active Admin', async () => {
+    const { updateEmployeeService } =
+      await import('../../src/api/employees/service/employee.service.js');
+    const [extra] = await db.execute(
+      'INSERT INTO employees (email,first_name,last_name,phone,password_hash,role_id) VALUES (?,?,?,?,?,3)',
+      ['second-admin@example.com', 'Second', 'Admin', '0911222233', 'unused-test-hash'],
+    );
+    const actor = { employee_id: staff.admin.id };
+    // Repeat each race: timing must not decide whether the loser gets a safe conflict.
+    const cases = [
+      [{ role_id: 2 }, { role_id: 2 }],
+      [{ active: false }, { active: false }],
+      [{ role_id: 2 }, { active: false }],
+    ];
+    for (const inputs of cases) {
+      for (let round = 0; round < 10; round += 1) {
+        await db.execute('UPDATE employees SET role_id=3, active=1 WHERE employee_id IN (?, ?)', [
+          staff.admin.id,
+          extra.insertId,
+        ]);
+        const results = await Promise.allSettled([
+          updateEmployeeService(staff.admin.id, inputs[0], actor, {}),
+          updateEmployeeService(extra.insertId, inputs[1], actor, {}),
+        ]);
+        assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+        const failed = results.find((r) => r.status === 'rejected');
+        assert.equal(
+          failed.reason.statusCode,
+          409,
+          `round ${round}: ${failed.reason.code}: ${failed.reason.message}`,
+        );
+        assert.equal(failed.reason.code, 'LAST_ADMIN');
+        const [[admins]] = await db.execute(
+          'SELECT COUNT(*) AS n FROM employees WHERE role_id=3 AND active=1',
+        );
+        assert.equal(Number(admins.n), 1);
+      }
+    }
+  });
 });
