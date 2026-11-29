@@ -59,6 +59,9 @@ export function createOrderNotificationService({ getTransport, db, frontendUrl, 
     let sent = false;
 
     try {
+      if (typeof to !== 'string' || to.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+        throw new Error('Invalid stored recipient email');
+      }
       const trackingUrl = buildTrackingUrl({ frontendUrl, orderHash });
       const email = buildEmail({ customerName, trackingUrl });
 

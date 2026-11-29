@@ -77,3 +77,21 @@ export const publicLookupRateLimit = createRateLimit({
   maxHitsPerIp: 120,
   windowMs: ONE_MINUTE,
 });
+
+// Shared persistent counters prevent bypass by changing account or order alone.
+export const resendEmailRateLimit = [
+  limiter({
+    action: 'resend-email',
+    scope: 'caller',
+    windowMs: ONE_MINUTE,
+    limit: 10,
+    keyGenerator: (req) => String(req.user.employee_id),
+  }),
+  limiter({
+    action: 'resend-email',
+    scope: 'order',
+    windowMs: ONE_MINUTE,
+    limit: 3,
+    keyGenerator: (req) => String(Number(req.params.order_id)),
+  }),
+];
