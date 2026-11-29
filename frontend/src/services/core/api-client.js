@@ -36,7 +36,7 @@ function withQuery(path, query) {
 
 export async function apiRequest(
   path,
-  { method = 'GET', body, query, authenticated = true, signal } = {},
+  { method = 'GET', body, query, authenticated = true, signal, cache } = {},
 ) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -49,6 +49,7 @@ export async function apiRequest(
       credentials: 'include',
       body: body === undefined ? undefined : JSON.stringify(body),
       signal,
+      cache,
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
