@@ -1,14 +1,42 @@
 import { Router } from 'express';
+import { authenticate } from '../../../middleware/authentication.js';
+import { hasRole } from '../../../middleware/authorization.js';
+import { validationHandler } from '../../../middleware/validation-handler.js';
+import { ROLES } from '../../../constants/roles.js';
+import {
+  createServiceValidation,
+  listServicesValidation,
+  updateServiceValidation,
+} from '../validations/service.validation.js';
+import {
+  createService,
+  listServices,
+  updateService,
+} from '../controller/service.controller.js';
 
 const router = Router();
 
-// Mounted at /api/services.
-// Planned endpoints (add handlers when implementing each task):
-// BE-025  POST  /
-// BE-026  GET   /
-// BE-027  PATCH /:service_id
+// BE-025: Create a repair service (Admin only)
+router.post(
+  '/',
+  authenticate,
+  hasRole(ROLES.ADMIN),
+  createServiceValidation,
+  validationHandler,
+  createService,
+);
 
-// Import your controllers and validation here when the feature is ready.
-// Write local paths only; do not repeat /api or the resource prefix.
+// BE-026: List staff service catalogue (Any active staff)
+router.get('/', authenticate, listServicesValidation, validationHandler, listServices);
+
+// BE-027: Edit or deactivate a repair service (Admin only)
+router.patch(
+  '/:service_id',
+  authenticate,
+  hasRole(ROLES.ADMIN),
+  updateServiceValidation,
+  validationHandler,
+  updateService,
+);
 
 export default router;

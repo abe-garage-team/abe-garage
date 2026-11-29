@@ -1,12 +1,21 @@
 import { Router } from 'express';
+import { authenticate } from '../../../middleware/authentication.js';
+import { hasRole } from '../../../middleware/authorization.js';
+import { validationHandler } from '../../../middleware/validation-handler.js';
+import { ROLES } from '../../../constants/roles.js';
+import { myJobsValidation } from '../validations/technician-job.validation.js';
+import { listMyJobs } from '../controller/technician-job.controller.js';
 
 const router = Router();
 
-// Mounted at /api/my-jobs.
-// Planned endpoints (add handlers when implementing each task):
-// BE-036  GET   /
-
-// Import your controllers and validation here when the feature is ready.
-// Write local paths only; do not repeat /api or the resource prefix.
+// BE-036: List assigned jobs for the logged-in technician (Technician only)
+router.get(
+  '/',
+  authenticate,
+  hasRole(ROLES.TECHNICIAN),
+  myJobsValidation,
+  validationHandler,
+  listMyJobs,
+);
 
 export default router;
