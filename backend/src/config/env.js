@@ -1,3 +1,4 @@
+import { buildSmtpOptions, validateMailFrontend } from '../shared/notifications/mail-config.js';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 
@@ -52,6 +53,12 @@ export function assertServerConfiguration() {
   if (!env.db.user) throw new Error('Set DB_USER in backend/.env');
   if (env.isProduction && env.mailAdapter !== 'smtp')
     throw new Error('MAIL_ADAPTER must be smtp in production');
+  if (!['fake', 'smtp'].includes(env.mailAdapter))
+    throw new Error('MAIL_ADAPTER must be fake or smtp');
+  if (env.mailAdapter === 'smtp') {
+    buildSmtpOptions();
+    validateMailFrontend(env.frontendUrl);
+  }
   if (env.auth.sessionUpdateAgeMs >= env.auth.sessionTtlMs)
     throw new Error('SESSION_UPDATE_AGE_HOURS must be smaller than SESSION_TTL_HOURS');
   try {

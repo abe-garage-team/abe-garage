@@ -18,32 +18,36 @@ function getTransport() {
   return transport;
 }
 
-export async function sendPasswordResetEmail({ to, firstName, resetUrl, expiresInMinutes }) {
-  try {
-    const url = new URL(resetUrl);
-    const frontend = new URL(env.frontendUrl);
-    if (
-      url.protocol !== 'https:' ||
-      url.origin !== frontend.origin ||
-      url.username ||
-      url.password
-    ) {
-      throw new Error('Password reset links require the configured HTTPS frontend origin');
+export function createPasswordResetEmailSender({ getTransport, frontendUrl, from, warn }) {
+  return async function sendPasswordResetEmail({ to, firstName, resetUrl, expiresInMinutes }) {
+    try {
+      const url = new URL(resetUrl);
+      const frontend = new URL(frontendUrl);
+      if (
+        url.protocol !== 'https:' ||
+        url.origin !== frontend.origin ||
+        url.username ||
+        url.password
+      )
+        throw new Error('Password reset links require the configured HTTPS frontend origin');
+      const email = buildPasswordResetEmail({ firstName, resetUrl, expiresInMinutes });
+      const result = await getTransport().sendMail({ from, to, ...email });
+      if (!Array.isArray(result.accepted) || result.accepted.length === 0)
+        throw new Error('SMTP did not accept the reset email');
+      return true;
+    } catch (error) {
+      warn({ event: 'password_reset_email_failed', error_name: error.name, code: error.code });
+      return false;
     }
-    const email = buildPasswordResetEmail({ firstName, resetUrl, expiresInMinutes });
-    await getTransport().sendMail({
-      from: process.env.MAIL_FROM || 'no-reply@abegarage.local',
-      to,
-      subject: email.subject,
-      text: email.text,
-      html: email.html,
-    });
-    return true;
-  } catch (error) {
-    logWarning({ event: 'password_reset_email_failed', error_name: error.name, code: error.code });
-    return false;
-  }
+  };
 }
+
+export const sendPasswordResetEmail = createPasswordResetEmailSender({
+  getTransport,
+  frontendUrl: env.frontendUrl,
+  from: process.env.MAIL_FROM || 'no-reply@abegarage.local',
+  warn: logWarning,
+});
 
 // Build order notification functions with real or fake dependencies.
 

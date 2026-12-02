@@ -32,7 +32,8 @@
     "seed:admin": "npm run seed:admin --workspace backend",
     "test:acceptance": "node scripts/run-acceptance.js",
     "acceptance:coverage": "node scripts/acceptance-coverage.js --write",
-    "acceptance:release": "node scripts/acceptance-coverage.js --release && npm run test:acceptance"
+    "acceptance:release": "node scripts/acceptance-coverage.js --release && npm run test:acceptance",
+    "mail:check": "npm run mail:check --workspace backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
