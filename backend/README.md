@@ -44,3 +44,7 @@ Read ../docs/TEAM-GUIDE.md, ../docs/ROUTING.md and ../docs/database/README.md. T
 
 See [notification integration and configuration](src/shared/notifications/README.md).
 Order creation and approval completion send after commit. Technician job completion is pending BE-037.
+
+## Gmail reset email
+
+See [Gmail and local HTTPS setup](../docs/GMAIL-SETUP.md). Run `npm run mail:check` from the repository root to verify SMTP authentication without sending mail.
