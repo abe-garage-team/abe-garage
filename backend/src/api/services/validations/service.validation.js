@@ -26,10 +26,7 @@ export const createServiceValidation = [
     .isFloat({ min: 0 })
     .withMessage('Labor hours must be a non-negative number'),
 
-  body('active')
-    .optional()
-    .isBoolean()
-    .withMessage('Active must be a boolean value'),
+  body('active').optional().isBoolean().withMessage('Active must be a boolean value'),
 ];
 
 // Validation rules for listing the staff service catalogue (BE-026)
@@ -41,15 +38,9 @@ export const listServicesValidation = [
     .isLength({ max: 100 })
     .withMessage('Search cannot exceed 100 characters'),
 
-  query('active')
-    .optional()
-    .isBoolean()
-    .withMessage('Active must be a boolean value'),
+  query('active').optional().isBoolean().withMessage('Active must be a boolean value'),
 
-  query('page')
-    .optional()
-    .isInt({ min: 1 })
-    .withMessage('Page must be a positive integer'),
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
 
   query('limit')
     .optional()
@@ -59,9 +50,7 @@ export const listServicesValidation = [
 
 // Validation rules for editing or deactivating a repair service (BE-027)
 export const updateServiceValidation = [
-  param('service_id')
-    .isInt({ min: 1 })
-    .withMessage('Service ID must be a positive integer'),
+  param('service_id').isInt({ min: 1 }).withMessage('Service ID must be a positive integer'),
 
   body('name')
     .optional()
@@ -77,20 +66,14 @@ export const updateServiceValidation = [
     .isLength({ max: 2000 })
     .withMessage('Description cannot exceed 2000 characters'),
 
-  body('price')
-    .optional()
-    .isFloat({ min: 0 })
-    .withMessage('Price must be a non-negative number'),
+  body('price').optional().isFloat({ min: 0 }).withMessage('Price must be a non-negative number'),
 
   body('labor_hours')
     .optional()
     .isFloat({ min: 0 })
     .withMessage('Labor hours must be a non-negative number'),
 
-  body('active')
-    .optional()
-    .isBoolean()
-    .withMessage('Active must be a boolean value'),
+  body('active').optional().isBoolean().withMessage('Active must be a boolean value'),
 
   body().custom((value, { req }) => {
     const allowedFields = ['name', 'description', 'price', 'labor_hours', 'active'];
@@ -118,10 +101,7 @@ export const publicServicesValidation = [
     .isLength({ max: 100 })
     .withMessage('Search cannot exceed 100 characters'),
 
-  query('page')
-    .optional()
-    .isInt({ min: 1 })
-    .withMessage('Page must be a positive integer'),
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
 
   query('limit')
     .optional()

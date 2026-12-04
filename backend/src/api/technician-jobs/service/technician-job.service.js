@@ -59,10 +59,10 @@ export async function assignTechnician(lineId, technicianId) {
     });
   }
 
-  await pool.execute(
-    'UPDATE order_lines SET technician_id = ? WHERE line_id = ?',
-    [technicianId, lineId],
-  );
+  await pool.execute('UPDATE order_lines SET technician_id = ? WHERE line_id = ?', [
+    technicianId,
+    lineId,
+  ]);
 
   return {
     line_id: line.line_id,
@@ -78,10 +78,7 @@ export async function listMyJobs(employeeId, { line_status, page = 1, limit = 10
   const currentLimit = Math.max(1, Math.min(100, Number(limit) || 10));
   const offset = (currentPage - 1) * currentLimit;
 
-  const conditions = [
-    'ol.technician_id = ?',
-    'o.status IN (2, 3, 4)',
-  ];
+  const conditions = ['ol.technician_id = ?', 'o.status IN (2, 3, 4)'];
   const params = [employeeId];
 
   if (line_status !== undefined && line_status !== '') {
@@ -205,15 +202,16 @@ export async function updateJobStatus(lineId, lineStatus, actor) {
     const newOrderStatus = allDone ? 4 : anyStarted ? 3 : line.order_status;
 
     if (newOrderStatus === 4) {
-      await conn.execute(
-        'UPDATE orders SET status = ?, completed_at = ? WHERE order_id = ?',
-        [newOrderStatus, now, line.order_id],
-      );
+      await conn.execute('UPDATE orders SET status = ?, completed_at = ? WHERE order_id = ?', [
+        newOrderStatus,
+        now,
+        line.order_id,
+      ]);
     } else {
-      await conn.execute(
-        'UPDATE orders SET status = ?, completed_at = NULL WHERE order_id = ?',
-        [newOrderStatus, line.order_id],
-      );
+      await conn.execute('UPDATE orders SET status = ?, completed_at = NULL WHERE order_id = ?', [
+        newOrderStatus,
+        line.order_id,
+      ]);
     }
 
     const [updated] = await conn.execute(
@@ -262,10 +260,10 @@ export async function updateJobNote(lineId, technicianNote, actor) {
     throw new AppError('Notes cannot be added to this order at its current status', 409);
   }
 
-  await pool.execute(
-    'UPDATE order_lines SET technician_note = ? WHERE line_id = ?',
-    [technicianNote, lineId],
-  );
+  await pool.execute('UPDATE order_lines SET technician_note = ? WHERE line_id = ?', [
+    technicianNote,
+    lineId,
+  ]);
 
   return { line_id: line.line_id, technician_note: technicianNote };
 }

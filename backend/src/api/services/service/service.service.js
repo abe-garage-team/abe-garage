@@ -4,7 +4,10 @@ import { env } from '../../../config/env.js';
 
 // Service to create a new repair service in the catalogue (BE-025)
 // createdBy is the employee_id of the admin making the request
-export async function createService({ name, description = '', price, labor_hours = 0, active = true }, createdBy) {
+export async function createService(
+  { name, description = '', price, labor_hours = 0, active = true },
+  createdBy,
+) {
   // Check for duplicate name among current service versions
   const [existing] = await pool.execute(
     `SELECT sv.service_id FROM service_versions sv
@@ -22,10 +25,9 @@ export async function createService({ name, description = '', price, labor_hours
   }
 
   // Insert service identity record (name/price live in service_versions)
-  const [serviceResult] = await pool.execute(
-    'INSERT INTO services (active) VALUES (?)',
-    [active ? 1 : 0],
-  );
+  const [serviceResult] = await pool.execute('INSERT INTO services (active) VALUES (?)', [
+    active ? 1 : 0,
+  ]);
   const serviceId = serviceResult.insertId;
 
   // Insert first immutable version record
@@ -97,10 +99,9 @@ export async function listServices({ search, active, page = 1, limit = 10 }) {
 // Service to edit or deactivate a repair service (BE-027)
 // updatedBy is the employee_id of the admin making the request
 export async function updateService(serviceId, fields, updatedBy) {
-  const [existing] = await pool.execute(
-    'SELECT service_id FROM services WHERE service_id = ?',
-    [serviceId],
-  );
+  const [existing] = await pool.execute('SELECT service_id FROM services WHERE service_id = ?', [
+    serviceId,
+  ]);
 
   if (existing.length === 0) {
     throw new AppError('Service not found', 404);
@@ -108,10 +109,10 @@ export async function updateService(serviceId, fields, updatedBy) {
 
   // Update active flag on the services identity table
   if (fields.active !== undefined) {
-    await pool.execute(
-      'UPDATE services SET active = ? WHERE service_id = ?',
-      [fields.active ? 1 : 0, serviceId],
-    );
+    await pool.execute('UPDATE services SET active = ? WHERE service_id = ?', [
+      fields.active ? 1 : 0,
+      serviceId,
+    ]);
   }
 
   // Content changes (name/desc/price/labor_hours) require a new immutable version
