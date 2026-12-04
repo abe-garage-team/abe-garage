@@ -13,6 +13,7 @@ import { notFound } from './src/middleware/not-found.js';
 import { errorHandler } from './src/middleware/error-handler.js';
 import { startAuthTableCleanup } from './src/shared/auth/cleanup.js';
 import { publicTrackingPrivacy } from './src/middleware/public-tracking-privacy.js';
+import { requestLogger } from './src/middleware/request-logger.js';
 import { logInfo } from './src/utils/log.js';
 
 export const app = express();
@@ -29,6 +30,7 @@ app.use(helmet());
 app.use(cors({ origin: env.corsOrigin, credentials: true }));
 app.use(express.json({ limit: '256kb' }));
 app.use(cookieParser());
+app.use(requestLogger);
 app.use(requireTrustedOrigin);
 
 app.use('/api', mainRouter);
