@@ -8,11 +8,7 @@ import {
   listServicesValidation,
   updateServiceValidation,
 } from '../validations/service.validation.js';
-import {
-  createService,
-  listServices,
-  updateService,
-} from '../controller/service.controller.js';
+import { createService, listServices, updateService } from '../controller/service.controller.js';
 
 const router = Router();
 

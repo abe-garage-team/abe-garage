@@ -36,12 +36,6 @@ router.patch(
 );
 
 // BE-038: Add or edit a technician work note (Any active staff — ownership checked in service)
-router.patch(
-  '/:line_id/note',
-  authenticate,
-  jobNoteValidation,
-  validationHandler,
-  updateJobNote,
-);
+router.patch('/:line_id/note', authenticate, jobNoteValidation, validationHandler, updateJobNote);
 
 export default router;

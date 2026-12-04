@@ -2,9 +2,7 @@ import { body, param, query } from 'express-validator';
 
 // Validation rules for assigning a technician to an order line (BE-035)
 export const assignTechnicianValidation = [
-  param('line_id')
-    .isInt({ min: 1 })
-    .withMessage('Line ID must be a positive integer'),
+  param('line_id').isInt({ min: 1 }).withMessage('Line ID must be a positive integer'),
 
   body('technician_id')
     .notEmpty()
@@ -20,10 +18,7 @@ export const myJobsValidation = [
     .isIn(['0', '1', '2'])
     .withMessage('Line status must be 0, 1, or 2'),
 
-  query('page')
-    .optional()
-    .isInt({ min: 1 })
-    .withMessage('Page must be a positive integer'),
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer'),
 
   query('limit')
     .optional()
@@ -33,9 +28,7 @@ export const myJobsValidation = [
 
 // Validation rules for starting or finishing a job line (BE-037)
 export const updateJobStatusValidation = [
-  param('line_id')
-    .isInt({ min: 1 })
-    .withMessage('Line ID must be a positive integer'),
+  param('line_id').isInt({ min: 1 }).withMessage('Line ID must be a positive integer'),
 
   body('line_status')
     .notEmpty()
@@ -46,9 +39,7 @@ export const updateJobStatusValidation = [
 
 // Validation rules for adding or editing a technician work note (BE-038)
 export const jobNoteValidation = [
-  param('line_id')
-    .isInt({ min: 1 })
-    .withMessage('Line ID must be a positive integer'),
+  param('line_id').isInt({ min: 1 }).withMessage('Line ID must be a positive integer'),
 
   body('technician_note')
     .notEmpty()
