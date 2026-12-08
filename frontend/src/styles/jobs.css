@@ -1,0 +1,48 @@
+.job-filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+}
+.job-filter {
+  border: 1px solid #cfd4e2;
+  background: #fff;
+  color: #0d1b42;
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.job-filter.active {
+  background: #0d1b42;
+  border-color: #0d1b42;
+  color: #fff;
+}
+.job-status {
+  font-weight: 600;
+}
+.job-status-1 {
+  color: #b45309;
+}
+.job-status-2 {
+  color: #15803d;
+}
+.job-note-cell {
+  max-width: 18rem;
+}
+.job-note-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-align: left;
+  color: #0d1b42;
+  text-decoration: none;
+  white-space: normal;
+}
+.job-note-btn:disabled {
+  color: #6b7280;
+}
+.job-order-link {
+  color: #0d1b42;
+  font-weight: 600;
+}
