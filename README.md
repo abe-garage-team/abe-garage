@@ -57,15 +57,15 @@ Development logins (all with password `Password123!`): `admin@abegarage.com`, `m
 All variables live in `backend/.env` (`backend/.env.example` has development defaults). The ones a
 developer touches:
 
-| Variable                                                                                              | Purpose                                                                                  |
-| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `DB_USER`, `DB_PASSWORD`, `DB_PORT`                                                                   | Your local MySQL login                                                                   |
-| `AUTH_TOKEN_PEPPER`                                                                                   | Secret used to sign session cookies and hash rate-limit keys (32+ characters)            |
-| `SESSION_TTL_HOURS`, `SESSION_UPDATE_AGE_HOURS`, `SESSION_ABSOLUTE_HOURS`, `SESSION_MAX_PER_EMPLOYEE` | Session lifetime rules (12 h idle, 2 h refresh window, 7 days absolute, 10 per employee) |
-| `FRONTEND_URL`, `CORS_ORIGIN`                                                                         | The frontend origin; CSRF origin check and CORS use them                                 |
-| `MAIL_ADAPTER`                                                                                        | `fake` logs emails to the console in development; `smtp` sends them                      |
-| `INITIAL_ADMIN_*`, `GARAGE_*`                                                                         | Values for the first Admin and the settings row                                          |
-| `INSTALL_ENABLED`, `INSTALL_SECRET`                                                                   | The one-time install endpoint; keep disabled locally                                     |
+| Variable                                                                                              | Purpose                                                                              |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `DB_USER`, `DB_PASSWORD`, `DB_PORT`                                                                   | Your local MySQL login                                                               |
+| `AUTH_TOKEN_PEPPER`                                                                                   | Secret used to sign session cookies and hash rate-limit keys (32+ characters)        |
+| `SESSION_TTL_HOURS`, `SESSION_UPDATE_AGE_HOURS`, `SESSION_ABSOLUTE_HOURS`, `SESSION_MAX_PER_EMPLOYEE` | Session lifetime rules (8 h idle, 1 h refresh window, 24 h absolute, 3 per employee) |
+| `FRONTEND_URL`, `CORS_ORIGIN`                                                                         | The frontend origin; CSRF origin check and CORS use them                             |
+| `MAIL_ADAPTER`                                                                                        | `fake` logs emails to the console in development; `smtp` sends them                  |
+| `INITIAL_ADMIN_*`, `GARAGE_*`                                                                         | Values for the first Admin and the settings row                                      |
+| `INSTALL_ENABLED`, `INSTALL_SECRET`                                                                   | The one-time install endpoint; keep disabled locally                                 |
 
 The full list with production values is in [docs/deployment/README.md](docs/deployment/README.md).
 
