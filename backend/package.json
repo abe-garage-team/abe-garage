@@ -13,7 +13,8 @@
     "seed:admin": "node scripts/seed-admin.js",
     "seed:development": "node scripts/seed-development.js",
     "test": "node --test",
-    "db:purge-auth": "node scripts/purge-auth-tables.js"
+    "db:purge-auth": "node scripts/purge-auth-tables.js",
+    "mail:check": "node scripts/check-mail.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
