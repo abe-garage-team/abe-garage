@@ -74,7 +74,7 @@ Non-validation errors use `data: null`, except explicitly documented safe metada
 
 1. Take employee_id only from verified authentication context, not from request body. Validate both password fields.
 2. Verify current password; mismatch returns 400 Current password is incorrect.
-3. Within one transaction lock employee, recheck current password and active flag, update bcrypt hash, increment token_version, invalidate outstanding reset tokens.
+3. Within one transaction lock employee, recheck current password and active flag, update the scrypt hash, increment token_version, invalidate outstanding reset tokens.
 4. Return 200 Password changed successfully. Please log in again. The current JWT and every other access JWT are invalid on their next request; clear local session after success.
 
 ### Git workflow

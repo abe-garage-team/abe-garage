@@ -92,7 +92,7 @@ mysql -u <schema-owner> -p <empty_database> < schema.sql
 
 The MySQL CLI or Workbench script runner understands DELIMITER for trigger definitions. If using mysql2, execute each CREATE TRIGGER as a complete SQL statement rather than sending DELIMITER commands to the server. Do not enable arbitrary multi-statement user input.
 
-The file seeds only fixed roles. Create the initial Admin using a bcrypt hash from the installer and populate garage_settings from confirmed garage configuration. No default Admin password is included. schema_migrations belongs to the migration tool and is not a business table in this design.
+The file seeds only fixed roles. Create the initial Admin using the scrypt hash produced by the installer and populate garage_settings from confirmed garage configuration. No default Admin password is included. schema_migrations belongs to the migration tool and is not a business table in this design.
 
 The script deliberately has no DROP TABLE, no database selection, and no IF NOT EXISTS that might hide an incompatible existing table. It is not safe to treat it as an in-place upgrade to the previous design. DDL has implicit commits; use an empty database and a migration ledger for deployment.
 

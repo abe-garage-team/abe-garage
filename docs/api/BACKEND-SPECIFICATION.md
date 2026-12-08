@@ -93,7 +93,7 @@ This contract applies to every endpoint and task. Node.js/Express and MySQL form
 - Time values are ISO8601 UTC with Z; store UTC DATETIME. Configure DB/session timezone UTC. Null timestamps remain null. Local day/week/month boundaries use GARAGE_TIMEZONE=Africa/Addis_Ababa.
 - Illustrative launch currency is ETB; team must confirm before release. Use one CURRENCY_CODE env value consistently; no FX or multicurrency. Currency is snapshotted with orders/invoices.
 - Names: nonempty 1–100 chars; email max254 normalized lowercase; phone max32 normalized with one shared policy while preserving string format; notes max2000; plate max32 uppercase; other vehicle strings max100; year1886..current year+1. Validate strict numbers, not coercible mixtures.
-- Password policy: at least8 characters and at most72 UTF-8 bytes for bcrypt; never trim passwords. Existing passwords can be checked on login without reapplying new-password rules.
+- Password policy: at least 8 and at most 128 characters (scrypt, see AUTH-DESIGN.md); never trim passwords. Existing passwords can be checked on login without reapplying new-password rules.
 - Positive page defaults1; limit defaults10, max100. Invalid/zero/negative/noninteger values →400, no silent clamping. total_pages=ceil(total/limit),0 if no results. Empty/beyond-last page →200 empty array.
 - search is trimmed text max100. Query active/paid/unpaid_only accept only strings true or false, not truthiness. status1..5, role_id1..3, line_status0..2; customer_id/vehicle_id positive integers. Unspecified filters mean all allowed records.
 - Examples show optional filters, not mandatory combinations. No unlisted client-controlled sort fields. Stable sort defined per endpoint.
@@ -584,7 +584,7 @@ Non-validation errors use `data: null`, except explicitly documented safe metada
 ### Logic steps
 
 1. Validate email and password; trim/lowercase email. Do not trim or silently modify passwords.
-2. Look up employee; compare bcrypt hash. Unknown email and wrong password both yield 401 with Invalid email or password. Use a dummy bcrypt comparison for unknown accounts to reduce timing differences.
+2. Look up employee; verify the scrypt hash. Unknown email and wrong password both yield 401 with Invalid email or password. Use a dummy scrypt verification for unknown accounts to reduce timing differences.
 3. After credentials match, reject inactive employee with 403 Account disabled.
 4. Issue access JWT containing employee_id, token_version, token_use=access, iat and exp; use JWT_EXPIRES_IN_SECONDS (default 3600). Middleware allowlists signing algorithm and verifies issuer/audience.
 5. Return safe employee fields and access_token. Rate-limit attempts by IP and normalized account identifier; never log credentials or tokens.
@@ -823,10 +823,10 @@ Non-validation errors use `data: null`, except explicitly documented safe metada
 
 ### Logic steps
 
-1. Validate token format and password (8 to 72 UTF-8 bytes for bcrypt). Hash the supplied token with SHA-256.
+1. Validate token format and password (8 to 128 characters). Hash the supplied token with SHA-256.
 2. Use one pooled connection and transaction. Resolve candidate token, lock its employee row first, then lock token row; recheck all eligibility after locking. Use the same lock order as issuance and password change.
 3. Missing, used, expired tokens and inactive employees all return 400 Invalid or expired reset link. The token is not an access JWT and cannot authenticate staff APIs.
-4. Update password_hash using bcrypt; increment token_version; mark every outstanding reset token for the employee used; commit atomically.
+4. Update password_hash using scrypt; increment token_version; mark every outstanding reset token for the employee used; commit atomically.
 5. Do not log the user in automatically. Frontend returns to login. Rate-limit reset attempts.
 
 ### Git workflow
@@ -946,7 +946,7 @@ Non-validation errors use `data: null`, except explicitly documented safe metada
 
 1. Take employee_id only from verified authentication context, not from request body. Validate both password fields.
 2. Verify current password; mismatch returns 400 Current password is incorrect.
-3. Within one transaction lock employee, recheck current password and active flag, update bcrypt hash, increment token_version, invalidate outstanding reset tokens.
+3. Within one transaction lock employee, recheck current password and active flag, update the scrypt hash, increment token_version, invalidate outstanding reset tokens.
 4. Return 200 Password changed successfully. Please log in again. The current JWT and every other access JWT are invalid on their next request; clear local session after success.
 
 ### Git workflow

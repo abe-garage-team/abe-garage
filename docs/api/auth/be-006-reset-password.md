@@ -71,10 +71,10 @@ Non-validation errors use `data: null`, except explicitly documented safe metada
 
 ### Logic steps
 
-1. Validate token format and password (8 to 72 UTF-8 bytes for bcrypt). Hash the supplied token with SHA-256.
+1. Validate token format and password (8 to 128 characters). Hash the supplied token with SHA-256.
 2. Use one pooled connection and transaction. Resolve candidate token, lock its employee row first, then lock token row; recheck all eligibility after locking. Use the same lock order as issuance and password change.
 3. Missing, used, expired tokens and inactive employees all return 400 Invalid or expired reset link. The token is not an access JWT and cannot authenticate staff APIs.
-4. Update password_hash using bcrypt; increment token_version; mark every outstanding reset token for the employee used; commit atomically.
+4. Update password_hash using scrypt; increment token_version; mark every outstanding reset token for the employee used; commit atomically.
 5. Do not log the user in automatically. Frontend returns to login. Rate-limit reset attempts.
 
 ### Git workflow

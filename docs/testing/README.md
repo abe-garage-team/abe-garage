@@ -42,9 +42,10 @@ CI uses MySQL 8.0.46 and requires the acceptance suite before the broader checks
 
 ## Explicit blockers and owner handoff
 
-The current inventory has 37 of 45 endpoint registrations. BE-025/026/027/028 service catalogue
-and BE-035/036/037/038 technician routes remain unimplemented (Member 2). Consequently BE-049
-is not fully complete or release-certified. Do not report fixture SQL as an end-to-end API pass.
+The inventory now has 45 of 45 endpoint registrations (`npm run acceptance:coverage`). The
+service catalogue (BE-025 to BE-028) and technician routes (BE-035 to BE-038) were merged in
+PRs #44 to #50, so the earlier blocker is closed. Registration is necessary, not a release
+certificate: the items below remain the endpoint owners' responsibility.
 
 M2 must supply runnable tests/requests for assignment -> start -> done, declined-order progress
 denial, concurrent final job completions and progress paused during reapproval. Those endpoints

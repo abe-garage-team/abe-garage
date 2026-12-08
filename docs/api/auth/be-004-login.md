@@ -88,7 +88,7 @@ Non-validation errors use `data: null`, except explicitly documented safe metada
 ### Logic steps
 
 1. Validate email and password; trim/lowercase email. Do not trim or silently modify passwords.
-2. Look up employee; compare bcrypt hash. Unknown email and wrong password both yield 401 with Invalid email or password. Use a dummy bcrypt comparison for unknown accounts to reduce timing differences.
+2. Look up employee; verify the scrypt hash. Unknown email and wrong password both yield 401 with Invalid email or password. Use a dummy scrypt verification for unknown accounts to reduce timing differences.
 3. After credentials match, reject inactive employee with 403 Account disabled.
 4. Issue access JWT containing employee_id, token_version, token_use=access, iat and exp; use JWT_EXPIRES_IN_SECONDS (default 3600). Middleware allowlists signing algorithm and verifies issuer/audience.
 5. Return safe employee fields and access_token. Rate-limit attempts by IP and normalized account identifier; never log credentials or tokens.
