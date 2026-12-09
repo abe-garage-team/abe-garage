@@ -1,5 +1,6 @@
 import { pool } from '../../config/db.js';
 import { hashRateLimitKey } from '../auth/tokens.js';
+import { parseUtcDateTime } from '../../utils/dates.js';
 
 export class MySqlRateLimitStore {
   constructor({ prefix }) {
@@ -30,7 +31,7 @@ export class MySqlRateLimitStore {
       [keyHash],
     );
     const row = rows[0];
-    return { totalHits: Number(row.hit_count), resetTime: new Date(row.window_ends_at) };
+    return { totalHits: Number(row.hit_count), resetTime: parseUtcDateTime(row.window_ends_at) };
   }
 
   async decrement(key) {
