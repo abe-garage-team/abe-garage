@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { fetchVehicleById, fetchVehicleServiceHistory } from '../../../services/vehicle.service.js';
 
 // Map numeric order statuses to labels and badge classes
@@ -25,6 +25,7 @@ function formatDate(isoString) {
 export default function VehicleDetails() {
   const { vehicle_id, id } = useParams();
   const currentVehicleId = vehicle_id || id;
+  const flash = useLocation().state?.flash;
 
   const [vehicle, setVehicle] = useState(null);
   const [orders, setOrders] = useState([]);
@@ -104,15 +105,29 @@ export default function VehicleDetails() {
           />
         </div>
 
-        {vehicle?.customer_id && (
+        <div className="d-flex gap-2">
           <Link
-            to={`/admin/customer/${vehicle.customer_id}`}
-            className="btn btn-outline-secondary btn-sm"
+            to={`/admin/vehicle/${currentVehicleId}/edit`}
+            className="btn btn-danger btn-sm fw-bold"
           >
-            ← Back to Customer Profile
+            Edit vehicle
           </Link>
-        )}
+          {vehicle?.customer_id && (
+            <Link
+              to={`/admin/customer/${vehicle.customer_id}`}
+              className="btn btn-outline-secondary btn-sm"
+            >
+              ← Back to Customer Profile
+            </Link>
+          )}
+        </div>
       </div>
+
+      {flash && (
+        <div className="alert alert-success" role="status">
+          {flash}
+        </div>
+      )}
 
       {/* Vehicle Specifications Card */}
       <div className="card shadow-sm border-0 mb-4" style={{ maxWidth: '1000px' }}>
