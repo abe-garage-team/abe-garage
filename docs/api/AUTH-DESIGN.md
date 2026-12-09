@@ -30,12 +30,12 @@ holds only the hash of the token, so a leaked database dump cannot be turned int
 
 ## Session lifetime
 
-- Idle lifetime: `SESSION_TTL_HOURS` (default 12). A request made within
-  `SESSION_UPDATE_AGE_HOURS` (default 2) of expiry extends the session by the full lifetime and
+- Idle lifetime: `SESSION_TTL_HOURS` (default 8). A request made within
+  `SESSION_UPDATE_AGE_HOURS` (default 1) of expiry extends the session by the full lifetime and
   re-sends the cookie.
-- Absolute lifetime: `SESSION_ABSOLUTE_HOURS` (default 168). A session older than this is refused
+- Absolute lifetime: `SESSION_ABSOLUTE_HOURS` (default 24). A session older than this is refused
   no matter how recently it was used.
-- At most `SESSION_MAX_PER_EMPLOYEE` (default 10) live sessions per employee; the oldest are
+- At most `SESSION_MAX_PER_EMPLOYEE` (default 3) live sessions per employee; the oldest are
   removed when the limit is exceeded.
 - Expired rows are purged on start-up and hourly, and with `npm run db:purge-auth`.
 
