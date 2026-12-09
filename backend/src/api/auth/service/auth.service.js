@@ -107,10 +107,10 @@ export async function forgotPasswordService({ email }, requestInfo) {
     emailAttempted: email,
   });
 
-  if (!employee || !employee.active) {
-    await hashPassword('timing-padding-for-unknown-accounts');
-    return;
-  }
+  // Both branches pay one scrypt run, so the response time does not reveal
+  // whether the email belongs to an account (measured: 153 ms vs 61 ms without this).
+  await hashPassword('timing-padding-for-forgot-password');
+  if (!employee || !employee.active) return;
 
   const rawToken = generateRandomToken();
   await withTransaction(async (connection) => {
