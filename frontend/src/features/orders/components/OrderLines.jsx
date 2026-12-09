@@ -1,9 +1,11 @@
 import { LINE_STATUS_LABELS } from '../../../constants/orders.js';
 import { formatAmount } from '../../../utils/order-helpers.js';
+import AssignSelect from './AssignSelect.jsx';
 
-export default function OrderLines({ order, children }) {
+export default function OrderLines({ order, children, technicians, onAssign }) {
   const lines = order.lines ?? [];
   const vatRate = Number(order.vat_rate);
+  const canAssign = Boolean(onAssign) && Array.isArray(technicians);
 
   return (
     <section className="ag-card" aria-labelledby="order-lines-title">
@@ -40,7 +42,13 @@ export default function OrderLines({ order, children }) {
                     <span className="ord-line-desc">Technician note: {line.technician_note}</span>
                   )}
                 </td>
-                <td>{line.technician_name || <span className="muted">Unassigned</span>}</td>
+                <td>
+                  {canAssign ? (
+                    <AssignSelect line={line} technicians={technicians} onAssign={onAssign} />
+                  ) : (
+                    line.technician_name || <span className="muted">Unassigned</span>
+                  )}
+                </td>
                 <td>{LINE_STATUS_LABELS[line.line_status] ?? '—'}</td>
                 <td className="text-end ord-num">{line.labor_hours}</td>
                 <td className="text-end ord-num">

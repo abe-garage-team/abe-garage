@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Pencil, Plus, Printer } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
-import { OFFICE } from '../../../constants/roles.js';
+import { fetchEmployees } from '../../../services/employee.service.js';
+import { assignTechnician } from '../../../services/job.service.js';
+import { OFFICE, ROLES } from '../../../constants/roles.js';
 import LoadingState from '../../../components/common/LoadingState.jsx';
 import StatusBadge from '../../../components/common/StatusBadge.jsx';
 import ApprovalPanel from '../components/ApprovalPanel.jsx';
@@ -33,6 +35,31 @@ export default function OrderDetails() {
 
   const [flash, setFlash] = useState(location.state?.flash ?? '');
   const [showExtraWork, setShowExtraWork] = useState(false);
+  const [technicians, setTechnicians] = useState(null);
+
+  // Office staff can assign technicians while the order is still open.
+  const canAssign =
+    canManage &&
+    Boolean(order) &&
+    order.status !== ORDER_STATUS.COMPLETED &&
+    order.status !== ORDER_STATUS.DECLINED;
+
+  useEffect(() => {
+    if (!canAssign || technicians) return;
+    let active = true;
+    fetchEmployees({ role_id: ROLES.TECHNICIAN, active: true, limit: 100 })
+      .then((data) => active && setTechnicians(data.employees ?? []))
+      .catch(() => active && setTechnicians([]));
+    return () => {
+      active = false;
+    };
+  }, [canAssign, technicians]);
+
+  async function handleAssign(line, technicianId) {
+    const result = await assignTechnician(line.line_id, technicianId);
+    await reload();
+    showMessage(`${result.technician_name} assigned to ${line.service_name}.`);
+  }
 
   useEffect(() => {
     if (location.state?.flash) {
@@ -153,7 +180,11 @@ export default function OrderDetails() {
         <EditOrderForm order={order} onSaved={handleSaved} onCancel={() => setParams({})} />
       )}
 
-      <OrderLines order={order}>
+      <OrderLines
+        order={order}
+        technicians={canAssign ? technicians : undefined}
+        onAssign={canAssign ? handleAssign : undefined}
+      >
         {canManage && canAddExtraWork(order) && !showExtraWork && (
           <button
             type="button"

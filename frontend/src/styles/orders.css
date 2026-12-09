@@ -495,3 +495,7 @@
     flex-wrap: wrap;
   }
 }
+
+.ord-assign {
+  min-width: 11rem;
+}
