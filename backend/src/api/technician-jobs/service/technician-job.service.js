@@ -136,7 +136,7 @@ export async function listMyJobs(employeeId, { line_status, page = 1, limit = 10
       total,
       page: currentPage,
       limit: currentLimit,
-      pages: Math.ceil(total / currentLimit),
+      total_pages: Math.ceil(total / currentLimit),
     },
   };
 }
