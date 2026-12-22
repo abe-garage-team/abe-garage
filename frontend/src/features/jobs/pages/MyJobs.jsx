@@ -49,7 +49,7 @@ export default function MyJobs() {
   }, [load]);
 
   const jobs = data?.jobs ?? [];
-  const totalPages = data?.pagination?.total_pages ?? data?.pagination?.pages ?? 1;
+  const totalPages = data?.pagination?.total_pages ?? 1;
 
   return (
     <section className="ag-card" aria-labelledby="my-jobs-title">
