@@ -30,6 +30,7 @@
     "db:migrate": "npm run db:migrate --workspace backend",
     "db:migrate:status": "npm run db:migrate:status --workspace backend",
     "seed:admin": "npm run seed:admin --workspace backend",
+    "seed:demo": "npm run seed:demo --workspace backend",
     "test:acceptance": "node scripts/run-acceptance.js",
     "acceptance:coverage": "node scripts/acceptance-coverage.js --write",
     "acceptance:release": "node scripts/acceptance-coverage.js --release && npm run test:acceptance",
