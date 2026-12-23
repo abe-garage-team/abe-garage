@@ -12,6 +12,7 @@
     "db:migrate:status": "node scripts/migrate.js --status",
     "seed:admin": "node scripts/seed-admin.js",
     "seed:development": "node scripts/seed-development.js",
+    "seed:demo": "node scripts/seed-demo.js",
     "test": "node --test",
     "db:purge-auth": "node scripts/purge-auth-tables.js",
     "mail:check": "node scripts/check-mail.js"
