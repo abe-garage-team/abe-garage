@@ -1,8 +1,53 @@
 # Abe Garage
 
-A modular full-stack foundation for a four-person garage-management team. It contains the agreed API contracts, normalized MySQL schema, Express/React project structure, quality checks, and placeholders for feature owners to implement.
+A garage management system for a car-service business: customers, vehicles, work orders, technician jobs, invoices and a customer tracking page — built by a four-person team and deployed end to end on AWS.
 
-Implemented so far: authentication (session cookies), employees, roles and settings, install and health, customers, vehicles and orders. Services, invoices, tracking and the dashboard are placeholders for their owners.
+**Live:** https://garage.hanadev.dev · **API health:** https://garage.hanadev.dev/api/health · **45 endpoints**, all behind a CI gate.
+
+![Abe Garage home page](docs/screenshots/home.png)
+
+## Try it
+
+The live instance carries sample data (`npm run seed:demo`). Sign in as a technician to see the job board:
+
+- URL: https://garage.hanadev.dev/login
+- Email: `demo.tech1@example.com`
+- Password: `<demo password>`
+
+The technician can start and finish their own jobs and nothing else. Manager and admin accounts are private. The data is sample data and is reset from time to time.
+
+## How it is deployed
+
+| Part                    | Where                                          | Notes                                                                                                                          |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Frontend (React + Vite) | Nginx on the same EC2 instance                 | Static `frontend/dist`; unknown paths fall back to `index.html` for React Router                                               |
+| API (Node 22 + Express) | pm2 on the same instance, port 5000            | Nginx proxies `/api/` with `X-Forwarded-*` headers; `TRUST_PROXY=1` so rate limits see real client IPs                         |
+| Database (MySQL 8.4)    | Same instance, `abe@localhost` only            | 2 GB swap and a low-memory config (`innodb_buffer_pool_size=128M`, `performance_schema=OFF`, `skip-log-bin`) for a 1 GB server |
+| TLS                     | Let's Encrypt via certbot                      | Auto-renews; HTTP redirects to HTTPS; HSTS on                                                                                  |
+| Mail                    | Gmail SMTP (app password)                      | Password-reset links only; `MAIL_ADAPTER=smtp` is required in production                                                       |
+| Firewall                | AWS security group + ufw                       | Ports 80 and 443 open; SSH only from known addresses                                                                           |
+| Host                    | AWS EC2 t3.micro, Ohio (us-east-2), Elastic IP | Free-plan account; pm2 is registered with systemd so the API survives reboots                                                  |
+
+The step-by-step runbook, including the problems met on the way (OOM kill, binlog and triggers, server tokens), is in [docs/deployment/README.md](docs/deployment/README.md).
+
+## Security in one screen
+
+Six layers, each in one place in the code (`backend/src/middleware`, `backend/src/shared`):
+
+1. **The door** — per-email and per-IP rate limits stored in MySQL (`auth_rate_limits`), draft-7 `RateLimit` headers; a trusted-origin check refuses cross-site writes.
+2. **Headers** — Helmet, `x-powered-by` off, 256 kB body limit, CORS locked to one origin, `Cache-Control: no-store` on auth responses, `server_tokens off` in Nginx.
+3. **Identity** — server-side sessions; the browser holds an opaque signed token in an `__Host-` cookie (HttpOnly, Secure, SameSite=Lax); the database stores only its SHA-256. Idle 8 h, absolute 24 h, 3 devices per employee.
+4. **Authorization** — `authenticate` then `hasRole` on the router for every protected route; managers see technicians as name + role only.
+5. **Data** — scrypt password hashing with a dummy-hash timing pad, `express-validator` on every input, parameterised SQL, one error handler that never returns a stack trace.
+6. **Memory** — `auth_events` audit table and a request logger (`request_id`, route, status, employee, duration).
+
+Verified on the live site, December 22, 2026:
+
+| The session cookie                                                             | The 11th login attempt                                                         |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| ![__Host-abe_session cookie: HttpOnly and Secure](docs/screenshots/cookie.png) | ![429 Too Many Requests with Retry-After](docs/screenshots/rate-limit-429.png) |
+
+The full design, with the alternatives considered, is in [docs/api/AUTH-DESIGN.md](docs/api/AUTH-DESIGN.md).
 
 ## Stack
 
@@ -111,4 +156,8 @@ This verifies project structure, API-contract/OpenAPI synchronization, linting, 
 
 ## Status
 
-Backend modules are implemented one task per pull request; see the table above for what exists. Complete and test each remaining feature before presenting or deploying it.
+All 45 endpoints and the frontend pages are implemented, tested in CI and running in production at https://garage.hanadev.dev. Open items are tracked as small pull requests: `auth_events` retention, `npm audit` in CI, and documentation of the deployment runbook from the live install.
+
+## Team
+
+Built by Hana Berhe (team lead; authentication, sessions and rate limiting, employees and settings, CI gate, deployment), Dawit Mahabaw (customers, vehicles, services, technician jobs), Daniya Asefa (orders, most of the frontend) and Yeab (project scaffolding, billing, tracking, dashboard, Gmail password reset).
