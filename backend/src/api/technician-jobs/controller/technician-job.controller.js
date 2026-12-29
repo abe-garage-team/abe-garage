@@ -7,7 +7,7 @@ export const assignTechnician = asyncHandler(async (req, res) => {
   const { line_id } = req.params;
   const { technician_id } = req.body;
 
-  const result = await technicianJobService.assignTechnician(line_id, technician_id);
+  const result = await technicianJobService.assignTechnician(line_id, technician_id, req.user);
 
   return respond(res, result, 'Assign technician to order line successful', 200);
 });

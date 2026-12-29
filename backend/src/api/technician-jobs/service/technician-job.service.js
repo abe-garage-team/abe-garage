@@ -10,8 +10,16 @@ const ORDER_STATUS_NAMES = {
   5: 'Declined',
 };
 
+// Every technician action leaves a row in order_history, like the order and billing services do.
+async function recordJobHistory(db, orderId, employeeId, action, details) {
+  await db.execute(
+    'INSERT INTO order_history (order_id, employee_id, action, details) VALUES (?, ?, ?, ?)',
+    [orderId, employeeId, action, JSON.stringify(details)],
+  );
+}
+
 // Service to assign an active technician to an order line (BE-035)
-export async function assignTechnician(lineId, technicianId) {
+export async function assignTechnician(lineId, technicianId, actor) {
   // Verify the order line exists and fetch its parent order status
   const [lines] = await pool.execute(
     `SELECT ol.line_id, ol.order_id, o.status AS order_status
@@ -63,6 +71,10 @@ export async function assignTechnician(lineId, technicianId) {
     technicianId,
     lineId,
   ]);
+  await recordJobHistory(pool, line.order_id, actor?.employee_id ?? null, 'job_assigned', {
+    line_id: line.line_id,
+    technician_id: employee.employee_id,
+  });
 
   return {
     line_id: line.line_id,
@@ -189,6 +201,19 @@ export async function updateJobStatus(lineId, lineStatus, actor) {
     await conn.execute(
       `UPDATE order_lines SET line_status = ? ${setStarted}${setDone} WHERE line_id = ?`,
       [lineStatus, ...extraParams, lineId],
+    );
+    await recordJobHistory(
+      conn,
+      line.order_id,
+      actor.employee_id,
+      lineStatus === 1 ? 'job_started' : 'job_done',
+      {
+        line_id: line.line_id,
+        technician_id: line.technician_id,
+        previous_status: currentStatus,
+        new_status: lineStatus,
+        at: now.toISOString(),
+      },
     );
 
     // Recompute parent order status based on all its lines
