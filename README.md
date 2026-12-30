@@ -12,7 +12,7 @@ The live instance carries sample data (`npm run seed:demo`). Sign in as a techni
 
 - URL: https://garage.hanadev.dev/login
 - Email: `demo.tech1@example.com`
-- Password: `<demo password>`
+- Password: `garage-demo-winnipeg-2027`
 
 The technician can start and finish their own jobs and nothing else. Manager and admin accounts are private. The data is sample data and is reset from time to time.
 
