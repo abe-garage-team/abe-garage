@@ -37,6 +37,10 @@
   box-shadow: var(--ag-shadow-card);
 }
 
+.ord-table {
+  /* Bootstrap gives tables a bottom margin; inside .table-responsive it shows as a stray scrollbar. */
+  margin-bottom: 0;
+}
 .ord-table > :not(caption) > * > * {
   padding: 12px 10px;
 }
@@ -309,6 +313,9 @@
 .ord-grid .ord-facts > div {
   display: block;
   padding: 5px 0;
+}
+.ord-grid .ord-facts dd {
+  font-size: 14px;
 }
 .ord-grid .ord-facts dt {
   min-width: 0;
