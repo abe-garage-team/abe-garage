@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { formatDate } from '../../../utils/format-date.js';
 import { Link, useParams } from 'react-router-dom';
 import { fetchCustomerById } from '../../../services/customer.service.js';
 import AddVehicleModal from '../../vehicles/components/AddVehicleModal.jsx';
@@ -11,17 +12,6 @@ const orderStatusMap = {
   4: { label: 'Completed', badgeClass: 'bg-success text-white' },
   5: { label: 'Declined', badgeClass: 'bg-danger text-white' },
 };
-
-// Format ISO date string into readable MM/DD/YYYY format
-function formatDate(isoString) {
-  if (!isoString) return '—';
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return isoString;
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const year = d.getFullYear();
-  return `${month}/${day}/${year}`;
-}
 
 export default function CustomerProfile() {
   const { customer_id } = useParams();

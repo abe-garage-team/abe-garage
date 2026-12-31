@@ -1,3 +1,4 @@
+import { formatDate } from './format-date.js';
 import { formatMoney } from './format-money.js';
 import { HISTORY_LABELS, MONEY_PATTERN, ORDER_STATUS } from '../constants/orders.js';
 
@@ -16,10 +17,7 @@ export function fullName(person) {
 }
 
 export function formatShortDate(iso) {
-  if (!iso) return '—';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
-  return `${two(date.getDate())}/${two(date.getMonth() + 1)}/${date.getFullYear()}`;
+  return formatDate(iso);
 }
 
 export function formatAmount(value, currency) {
